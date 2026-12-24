@@ -7,58 +7,98 @@
       <stop offset="64%" stop-color="#EDF1F7" stop-opacity="0" />
       <stop offset="100%" stop-color="#EDF1F7" stop-opacity="0" />
     </linearGradient>
-    <linearGradient id="mt1" x1="0" y1="0" x2="72" y2="-40.5" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.92" />
-      <stop offset="42%" stop-color="#0D9488" stop-opacity="0.40" />
+    <linearGradient id="mt1" x1="0" y1="0" x2="78" y2="-44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#0D9488" stop-opacity="0.44" />
       <stop offset="100%" stop-color="#0D9488" stop-opacity="0" />
     </linearGradient>
-    <linearGradient id="mt2" x1="0" y1="0" x2="64" y2="-36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9333EA" stop-opacity="0.88" />
-      <stop offset="42%" stop-color="#1D4ED8" stop-opacity="0.38" />
+    <linearGradient id="mt2" x1="0" y1="0" x2="66" y2="-37" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9333EA" stop-opacity="0.92" />
+      <stop offset="42%" stop-color="#1D4ED8" stop-opacity="0.40" />
       <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0" />
     </linearGradient>
+    <linearGradient id="mt3" x1="0" y1="0" x2="54" y2="-30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488" stop-opacity="0.86" />
+      <stop offset="45%" stop-color="#9333EA" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#9333EA" stop-opacity="0" />
+    </linearGradient>
     <style>
-      @keyframes glideA {
-        0%, 6% { opacity: 0; transform: translate(0px, 0px); }
-        11% { opacity: 0.74; }
-        24% { opacity: 0; transform: translate(-128px, 72px); }
-        100% { opacity: 0; transform: translate(-128px, 72px); }
+      @keyframes fallL {
+        0% { opacity: 0; transform: translate(0px, 0px); }
+        8% { opacity: 0.74; }
+        28% { opacity: 0; transform: translate(-142px, 80px); }
+        100% { opacity: 0; transform: translate(-142px, 80px); }
       }
-      @keyframes glideB {
-        0%, 38% { opacity: 0; transform: translate(0px, 0px); }
-        43% { opacity: 0.74; }
-        56% { opacity: 0; transform: translate(-112px, 63px); }
-        100% { opacity: 0; transform: translate(-112px, 63px); }
+      @keyframes fallM {
+        0% { opacity: 0; transform: translate(0px, 0px); }
+        9% { opacity: 0.74; }
+        31% { opacity: 0; transform: translate(-118px, 66px); }
+        100% { opacity: 0; transform: translate(-118px, 66px); }
       }
-      @keyframes glideC {
-        0%, 70% { opacity: 0; transform: translate(0px, 0px); }
-        75% { opacity: 0.74; }
-        88% { opacity: 0; transform: translate(-120px, 67.5px); }
-        100% { opacity: 0; transform: translate(-120px, 67.5px); }
+      @keyframes fallS {
+        0% { opacity: 0; transform: translate(0px, 0px); }
+        10% { opacity: 0.74; }
+        33% { opacity: 0; transform: translate(-96px, 54px); }
+        100% { opacity: 0; transform: translate(-96px, 54px); }
       }
-      .ma { animation: glideA 9.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
-      .mb { animation: glideB 13.0s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
-      .mc { animation: glideC 16.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+      .m1 { animation: fallL 6.4s cubic-bezier(0.22, 0.61, 0.36, 1) -0.4s infinite; }
+      .m2 { animation: fallM 7.8s cubic-bezier(0.22, 0.61, 0.36, 1) -3.1s infinite; }
+      .m3 { animation: fallS 9.2s cubic-bezier(0.22, 0.61, 0.36, 1) -5.7s infinite; }
+      .m4 { animation: fallL 7.1s cubic-bezier(0.22, 0.61, 0.36, 1) -1.6s infinite; }
+      .m5 { animation: fallM 8.6s cubic-bezier(0.22, 0.61, 0.36, 1) -4.8s infinite; }
+      .m6 { animation: fallS 6.9s cubic-bezier(0.22, 0.61, 0.36, 1) -2.3s infinite; }
+      .m7 { animation: fallL 10.3s cubic-bezier(0.22, 0.61, 0.36, 1) -7.4s infinite; }
+      .m8 { animation: fallS 8.1s cubic-bezier(0.22, 0.61, 0.36, 1) -6.0s infinite; }
+      .m9 { animation: fallM 9.7s cubic-bezier(0.22, 0.61, 0.36, 1) -8.5s infinite; }
       @media (prefers-reduced-motion: reduce) {
-        .ma, .mb, .mc { animation: none; opacity: 0; }
+        .m1,.m2,.m3,.m4,.m5,.m6,.m7,.m8,.m9 { animation: none; opacity: 0; }
       }
     </style>
   </defs>
   <rect x="0" y="0" width="1200" height="900" fill="url(#rv)" />
-  <svg x="0" y="0" width="15%" height="100%" viewBox="0 0 180 900" preserveAspectRatio="xMinYMid slice">
-    <g transform="translate(156, 120)"><g class="ma">
-      <line x1="0" y1="0" x2="72" y2="-40.5" stroke="url(#mt1)" stroke-width="1.55" stroke-linecap="round" />
-      <circle cx="0" cy="0" r="1.7" fill="#1D4ED8" />
+  <!-- Left outer margin starry shower (3 staggered meteors) -->
+  <svg x="0" y="0" width="17%" height="100%" viewBox="0 0 204 900" preserveAspectRatio="xMinYMid slice">
+    <g transform="translate(178, 95)"><g class="m1">
+      <line x1="0" y1="0" x2="78" y2="-44" stroke="url(#mt1)" stroke-width="1.65" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.8" fill="#1D4ED8" />
     </g></g>
-    <g transform="translate(148, 490)"><g class="mb">
-      <line x1="0" y1="0" x2="64" y2="-36" stroke="url(#mt2)" stroke-width="1.45" stroke-linecap="round" />
-      <circle cx="0" cy="0" r="1.6" fill="#9333EA" />
+    <g transform="translate(162, 340)"><g class="m2">
+      <line x1="0" y1="0" x2="66" y2="-37" stroke="url(#mt2)" stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.65" fill="#9333EA" />
+    </g></g>
+    <g transform="translate(184, 620)"><g class="m3">
+      <line x1="0" y1="0" x2="54" y2="-30" stroke="url(#mt3)" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.5" fill="#0D9488" />
     </g></g>
   </svg>
-  <svg x="16%" y="0" width="56%" height="18%" viewBox="0 0 700 162" preserveAspectRatio="xMidYMin slice">
-    <g transform="translate(500, 44)"><g class="mc">
-      <line x1="0" y1="0" x2="68" y2="-38.25" stroke="url(#mt1)" stroke-width="1.4" stroke-linecap="round" />
-      <circle cx="0" cy="0" r="1.5" fill="#1D4ED8" />
+  <!-- Upper sky canopy starry shower (4 staggered meteors across top sky) -->
+  <svg x="17%" y="0" width="68%" height="26%" viewBox="0 0 816 234" preserveAspectRatio="xMidYMin slice">
+    <g transform="translate(185, 42)"><g class="m4">
+      <line x1="0" y1="0" x2="76" y2="-43" stroke="url(#mt1)" stroke-width="1.55" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.7" fill="#1D4ED8" />
+    </g></g>
+    <g transform="translate(420, 34)"><g class="m5">
+      <line x1="0" y1="0" x2="66" y2="-37" stroke="url(#mt2)" stroke-width="1.45" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.6" fill="#9333EA" />
+    </g></g>
+    <g transform="translate(640, 56)"><g class="m6">
+      <line x1="0" y1="0" x2="54" y2="-30" stroke="url(#mt3)" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.5" fill="#0D9488" />
+    </g></g>
+    <g transform="translate(760, 28)"><g class="m7">
+      <line x1="0" y1="0" x2="74" y2="-42" stroke="url(#mt1)" stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.65" fill="#1D4ED8" />
+    </g></g>
+  </svg>
+  <!-- Mid-sky distant subtle micro-meteors (2 delicate trails) -->
+  <svg x="18%" y="26%" width="54%" height="34%" viewBox="0 0 648 306" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(210, 68)"><g class="m8">
+      <line x1="0" y1="0" x2="52" y2="-29" stroke="url(#mt2)" stroke-width="1.25" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.35" fill="#9333EA" />
+    </g></g>
+    <g transform="translate(520, 128)"><g class="m9">
+      <line x1="0" y1="0" x2="56" y2="-31.5" stroke="url(#mt3)" stroke-width="1.25" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.35" fill="#0D9488" />
     </g></g>
   </svg>
 </svg>
