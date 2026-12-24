@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换台", version: "1.2.4" }, {});
+const app = new App({ name: "AI 娘主题切换台", version: "1.3.0" }, {});
 
 const uiState = {
   payload: null,
@@ -114,20 +114,17 @@ function render() {
       <div class="ctrl-row">
         <span class="ctrl-label">🔍 画面清晰度</span>
         <div class="seg">
-          <button class="pill ${st.clarityTier === "pure" ? "active" : ""}" data-tier="pure" ${dis}>💎 原画直出 (0% 遮罩·最锐利)</button>
-          <button class="pill ${st.clarityTier === "veil" ? "active" : ""}" data-tier="veil" ${dis}>✨ 清透高锐 (人物零雾感)</button>
-          <button class="pill ${st.clarityTier === "read" ? "active" : ""}" data-tier="read" ${dis}>📖 护字增强</button>
+          <button class="pill ${st.clarityTier === "pure" ? "active" : ""}" data-tier="pure" ${dis}>💎 原画直出 (0% 遮罩·默认最清晰)</button>
+          <button class="pill ${st.clarityTier === "veil" ? "active" : ""}" data-tier="veil" ${dis}>✨ 轻柔护字纱</button>
+          <button class="pill ${st.clarityTier === "read" ? "active" : ""}" data-tier="read" ${dis}>📖 强效阅读纱</button>
         </div>
       </div>
 
       <div class="ctrl-row">
-        <span class="ctrl-label">🌠 动态与流星</span>
+        <span class="ctrl-label">🌊 极光动图</span>
         <div class="seg">
-          <button class="pill ${st.meteors ? "active" : ""}" data-toggle="meteors" ${dis}>
-            ${st.meteors ? "🌠 微流星：已开启" : "🌙 微流星：已关闭"}
-          </button>
           <button class="pill ${st.auroraLive ? "active" : ""}" data-toggle="auroraLive" ${dis}>
-            ${st.auroraLive ? "🌊 极光星湖：丝滑飘发 Live" : "🖼️ 极光星湖：4K 原画静态"}
+            ${st.auroraLive ? "🌊 极光星湖：丝滑飘发 Live (高清超分)" : "🖼️ 极光星湖：4K 原画静态"}
           </button>
         </div>
       </div>

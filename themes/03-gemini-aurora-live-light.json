@@ -52,11 +52,6 @@
       "src": "assets/wallpapers/aurora_light_live.webp",
       "rendering": "auto",
       "opacity": 1
-    },
-    "chatColumn": {
-      "src": "assets/overlays/veil-aurora-light.svg",
-      "rendering": "auto",
-      "opacity": 1
     }
   }
 }

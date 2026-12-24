@@ -52,11 +52,6 @@
       "src": "assets/wallpapers/qwen_dark_4k.webp",
       "rendering": "auto",
       "opacity": 1
-    },
-    "chatColumn": {
-      "src": "assets/overlays/veil-qwen-dark.svg",
-      "rendering": "auto",
-      "opacity": 1
     }
   }
 }

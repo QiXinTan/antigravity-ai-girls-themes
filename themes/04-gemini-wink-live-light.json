@@ -52,11 +52,6 @@
       "src": "assets/wallpapers/gemini_wink_light_static.webp",
       "rendering": "auto",
       "opacity": 1
-    },
-    "chatColumn": {
-      "src": "assets/overlays/veil-gemini-light.svg",
-      "rendering": "auto",
-      "opacity": 1
     }
   }
 }

@@ -18076,7 +18076,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.2.4";
+var PLUGIN_VERSION = "1.3.0";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18112,9 +18112,8 @@ var SERIES = catalog_default.series;
 var SERIES_IDS = SERIES.map((s) => s.id);
 var DEFAULT_STATE = {
   activeSeriesId: "01-gemini-starsea",
-  clarityTier: "veil",
-  // "pure" | "veil" | "read"
-  meteors: true,
+  clarityTier: "pure",
+  // "pure" (0% overlay, sharpest default!) | "veil" | "read"
   auroraLive: true,
   syncAllActive: true,
   // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
@@ -18127,7 +18126,6 @@ function loadState() {
     return {
       activeSeriesId: SERIES_IDS.includes(raw?.activeSeriesId) ? raw.activeSeriesId : DEFAULT_STATE.activeSeriesId,
       clarityTier: ["pure", "veil", "read"].includes(raw?.clarityTier) ? raw.clarityTier : DEFAULT_STATE.clarityTier,
-      meteors: typeof raw?.meteors === "boolean" ? raw.meteors : DEFAULT_STATE.meteors,
       auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
       syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
       updatedAt: raw?.updatedAt || null
@@ -18152,7 +18150,7 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
     home: { src: mdata.home, rendering: "auto", opacity: 1 },
     chat: { src: chatSrc, rendering: "auto", opacity: 1 }
   };
-  if (state.meteors || state.clarityTier !== "pure") {
+  if (state.clarityTier !== "pure") {
     wallpapers.chatColumn = {
       src: `assets/overlays/${state.clarityTier}-${seriesEntry.family}-${mode}.svg`,
       rendering: "auto",
@@ -18235,7 +18233,7 @@ var TOOLS = [
   {
     name: "open_theme_switcher",
     title: "AI \u5A18\u4E3B\u9898\u5207\u6362",
-    description: "\u6253\u5F00\u300CAI \u5A18\u5168\u660E\u661F \xB7 \u4E00\u952E\u4E3B\u9898\u5207\u6362\u53F0\u300D\u53EF\u89C6\u5316\u9762\u677F\uFF08\u540C\u65F6\u5E38\u9A7B\u4E8E\u5DE6\u4FA7\u4E3B\u5BFC\u822A\u680F\u4E0E\u53F3\u4FA7 + \u9762\u677F\uFF09\uFF0C\u4E00\u952E\u70ED\u5207 10 \u4F4D AI \u5A18\u4E3B\u9898\u3001\u5207\u6362 0% \u65E0\u906E\u7F69\u539F\u753B\u8D85\u6E05\u6A21\u5F0F\u3001\u5F00\u5173\u5FAE\u6D41\u661F\u6216\u6781\u5149\u98D8\u53D1\u52A8\u6001\u6548\u679C\u3002",
+    description: "\u6253\u5F00\u300CAI \u5A18\u5168\u660E\u661F \xB7 \u4E00\u952E\u4E3B\u9898\u5207\u6362\u53F0\u300D\u53EF\u89C6\u5316\u9762\u677F\uFF08\u5E38\u9A7B\u4E8E\u5DE6\u4FA7\u4E3B\u5BFC\u822A\u680F\u4E0E\u53F3\u4FA7 + \u9762\u677F\uFF09\uFF0C\u4E00\u952E\u70ED\u5207 10 \u4F4D AI \u5A18 4K \u8D85\u5206\u4E3B\u9898\u3001\u5207\u6362 0% \u65E0\u906E\u7F69\u539F\u753B\u76F4\u51FA\u6216\u62A4\u5B57\u5E95\u7EB1\u3001\u5F00\u5173\u6781\u5149\u98D8\u53D1\u52A8\u6001\u6548\u679C\u3002",
     inputSchema: {
       type: "object",
       properties: {
@@ -18297,13 +18295,12 @@ var TOOLS = [
   },
   {
     name: "update_clarity_fx",
-    title: "\u8C03\u6574\u6E05\u6670\u5EA6\u906E\u7F69\u4E0E\u6D41\u661F/Live\u52A8\u6548",
-    description: "\u4F9B\u5207\u6362\u53F0\u524D\u7AEF\u5B9E\u65F6\u5207\u6362 0% \u539F\u753B\u65E0\u906E\u7F69 / \u6E05\u900F\u9AD8\u9510 / \u62A4\u5B57\u589E\u5F3A\u3001\u5FAE\u6D41\u661F\u5F00\u5173\u53CA\u6781\u5149\u52A8\u6001/\u9759\u6001\u6A21\u5F0F\u3002",
+    title: "\u8C03\u6574\u753B\u9762\u906E\u7F69\u4E0E\u6781\u5149 Live \u52A8\u6548",
+    description: "\u4F9B\u5207\u6362\u53F0\u524D\u7AEF\u5B9E\u65F6\u5207\u6362 0% \u539F\u753B\u65E0\u906E\u7F69 / \u8F7B\u67D4\u62A4\u5B57\u7EB1 / \u5F3A\u6548\u9605\u8BFB\u7EB1\u53CA\u6781\u5149\u52A8\u6001/4K\u9759\u6001\u6A21\u5F0F\u3002",
     inputSchema: {
       type: "object",
       properties: {
         clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
-        meteors: { type: "boolean" },
         auroraLive: { type: "boolean" },
         syncAllActive: { type: "boolean" }
       },
@@ -18373,7 +18370,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [
           {
             type: "text",
-            text: `\u5DF2\u6253\u5F00\u300CAI \u5A18\u4E3B\u9898\u5207\u6362\u53F0\u300D\uFF08v${PLUGIN_VERSION}\uFF09\u3002\u5F53\u524D\u89D2\u8272\uFF1A${chosen.label}\uFF1B\u6E05\u6670\u5EA6\u6A21\u5F0F\uFF1A${st.clarityTier}\uFF1B\u5FAE\u6D41\u661F\uFF1A${st.meteors ? "\u5F00\u542F" : "\u5173\u95ED"}\u3002`
+            text: `\u5DF2\u6253\u5F00\u300CAI \u5A18\u4E3B\u9898\u5207\u6362\u53F0\u300D\uFF08v${PLUGIN_VERSION}\uFF09\u3002\u5F53\u524D\u89D2\u8272\uFF1A${chosen.label}\uFF1B\u6E05\u6670\u5EA6\u6A21\u5F0F\uFF1A${st.clarityTier}\uFF1B\u6781\u5149\u6A21\u5F0F\uFF1A${st.auroraLive ? "Live \u52A8\u6001" : "4K \u9759\u6001"}\u3002`
           }
         ],
         structuredContent: payload
@@ -18408,9 +18405,6 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       if (["pure", "veil", "read"].includes(args.clarityTier)) {
         st.clarityTier = args.clarityTier;
       }
-      if (typeof args.meteors === "boolean") {
-        st.meteors = args.meteors;
-      }
       if (typeof args.auroraLive === "boolean") {
         st.auroraLive = args.auroraLive;
       }
@@ -18419,12 +18413,12 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       }
       st = saveState(st);
       applyStateToThemes(st);
-      const tierLabel = st.clarityTier === "pure" ? "\u539F\u753B\u76F4\u51FA (0% \u906E\u7F69)" : st.clarityTier === "veil" ? "\u6E05\u900F\u9AD8\u9510 (\u4EBA\u7269\u96F6\u96FE\u611F)" : "\u62A4\u5B57\u589E\u5F3A";
+      const tierLabel = st.clarityTier === "pure" ? "\u539F\u753B\u76F4\u51FA (0% \u906E\u7F69)" : st.clarityTier === "veil" ? "\u8F7B\u67D4\u62A4\u5B57\u7EB1" : "\u5F3A\u6548\u9605\u8BFB\u7EB1";
       return {
         content: [{ type: "text", text: `\u5DF2\u66F4\u65B0\u6E05\u6670\u5EA6\u4E0E\u52A8\u6548\uFF1A${tierLabel}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel} \xB7 \u5FAE\u6D41\u661F${st.meteors ? "\u5F00" : "\u5173"} \xB7 \u6781\u5149${st.auroraLive ? "\u52A8\u6001" : "4K\u9759\u6001"}`
+          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel} \xB7 \u6781\u5149${st.auroraLive ? "\u4E1D\u6ED1\u52A8\u6001" : "4K\u9759\u6001"}`
         }
       };
     }

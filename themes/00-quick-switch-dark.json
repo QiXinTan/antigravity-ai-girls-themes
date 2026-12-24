@@ -52,11 +52,6 @@
       "src": "assets/wallpapers/starcat_A_dark_4k.webp",
       "rendering": "auto",
       "opacity": 1
-    },
-    "chatColumn": {
-      "src": "assets/overlays/veil-gemini-dark.svg",
-      "rendering": "auto",
-      "opacity": 1
     }
   }
 }

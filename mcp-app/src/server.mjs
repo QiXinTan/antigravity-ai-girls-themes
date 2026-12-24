@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.2.4";
+const PLUGIN_VERSION = "1.3.0";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -53,8 +53,7 @@ const SERIES_IDS = SERIES.map((s) => s.id);
 
 const DEFAULT_STATE = {
   activeSeriesId: "01-gemini-starsea",
-  clarityTier: "veil", // "pure" | "veil" | "read"
-  meteors: true,
+  clarityTier: "pure", // "pure" (0% overlay, sharpest default!) | "veil" | "read"
   auroraLive: true,
   syncAllActive: true, // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
   updatedAt: null,
@@ -67,7 +66,6 @@ function loadState() {
     return {
       activeSeriesId: SERIES_IDS.includes(raw?.activeSeriesId) ? raw.activeSeriesId : DEFAULT_STATE.activeSeriesId,
       clarityTier: ["pure", "veil", "read"].includes(raw?.clarityTier) ? raw.clarityTier : DEFAULT_STATE.clarityTier,
-      meteors: typeof raw?.meteors === "boolean" ? raw.meteors : DEFAULT_STATE.meteors,
       auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
       syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
       updatedAt: raw?.updatedAt || null,
@@ -94,7 +92,7 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
     home: { src: mdata.home, rendering: "auto", opacity: 1 },
     chat: { src: chatSrc, rendering: "auto", opacity: 1 },
   };
-  if (state.meteors || state.clarityTier !== "pure") {
+  if (state.clarityTier !== "pure") {
     wallpapers.chatColumn = {
       src: `assets/overlays/${state.clarityTier}-${seriesEntry.family}-${mode}.svg`,
       rendering: "auto",
@@ -193,7 +191,7 @@ const TOOLS = [
     name: "open_theme_switcher",
     title: "AI 娘主题切换",
     description:
-      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（同时常驻于左侧主导航栏与右侧 + 面板），一键热切 10 位 AI 娘主题、切换 0% 无遮罩原画超清模式、开关微流星或极光飘发动态效果。",
+      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（常驻于左侧主导航栏与右侧 + 面板），一键热切 10 位 AI 娘 4K 超分主题、切换 0% 无遮罩原画直出或护字底纱、开关极光飘发动态效果。",
     inputSchema: {
       type: "object",
       properties: {
@@ -255,13 +253,12 @@ const TOOLS = [
   },
   {
     name: "update_clarity_fx",
-    title: "调整清晰度遮罩与流星/Live动效",
-    description: "供切换台前端实时切换 0% 原画无遮罩 / 清透高锐 / 护字增强、微流星开关及极光动态/静态模式。",
+    title: "调整画面遮罩与极光 Live 动效",
+    description: "供切换台前端实时切换 0% 原画无遮罩 / 轻柔护字纱 / 强效阅读纱及极光动态/4K静态模式。",
     inputSchema: {
       type: "object",
       properties: {
         clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
-        meteors: { type: "boolean" },
         auroraLive: { type: "boolean" },
         syncAllActive: { type: "boolean" },
       },
@@ -338,7 +335,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [
           {
             type: "text",
-            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；清晰度模式：${st.clarityTier}；微流星：${st.meteors ? "开启" : "关闭"}。`,
+            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；清晰度模式：${st.clarityTier}；极光模式：${st.auroraLive ? "Live 动态" : "4K 静态"}。`,
           },
         ],
         structuredContent: payload,
@@ -378,9 +375,6 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       if (["pure", "veil", "read"].includes(args.clarityTier)) {
         st.clarityTier = args.clarityTier;
       }
-      if (typeof args.meteors === "boolean") {
-        st.meteors = args.meteors;
-      }
       if (typeof args.auroraLive === "boolean") {
         st.auroraLive = args.auroraLive;
       }
@@ -393,13 +387,13 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         st.clarityTier === "pure"
           ? "原画直出 (0% 遮罩)"
           : st.clarityTier === "veil"
-            ? "清透高锐 (人物零雾感)"
-            : "护字增强";
+            ? "轻柔护字纱"
+            : "强效阅读纱";
       return {
         content: [{ type: "text", text: `已更新清晰度与动效：${tierLabel}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `已应用：${tierLabel} · 微流星${st.meteors ? "开" : "关"} · 极光${st.auroraLive ? "动态" : "4K静态"}`,
+          toast: `已应用：${tierLabel} · 极光${st.auroraLive ? "丝滑动态" : "4K静态"}`,
         },
       };
     }
