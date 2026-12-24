@@ -1,6 +1,6 @@
-# 内置壁纸与图层资产技术规格清单 (Bundled Assets Inventory · v1.6.0)
+# 内置壁纸与图层资产技术规格清单 (Bundled Assets Inventory · v1.7.0)
 
-所有壁纸统一存放于 `assets/wallpapers/`（严格在 Antigravity `<= 4 MiB` 单文件上限内压满 `-q 98~99 -sharp_yuv -f 0` 近无损色度码率），全套共 **15 大角色系列 + 快捷切换槽 = 32 款深浅主题（压满 Antigravity 单插件 `32` 套主题满配容量）**，默认 **`0%` 无遮罩原画直出**。完整画师署名与授权出处请查阅 [`NOTICE.md`](./NOTICE.md)。
+所有壁纸统一存放于 `assets/wallpapers/`（严格在 Antigravity `<= 4 MiB` 单文件上限内压满 `-q 98~99 -sharp_yuv -f 0` 近无损色度码率），全套共 **15 大角色系列 + 快捷切换槽 = 32 款深浅主题（压满 Antigravity 单插件 `32` 套主题满配容量）**，默认 **`0%` 无遮罩原画直出**，并支持通过切换台滑轨 **`0%–100%` 无极调节左侧文字区羽化护字底纱（右侧 `76%–100%` 壁纸人物区恒为 `0%` 全透明、绝不损伤立绘展示）**。完整画师署名、致谢与授权出处请查阅 [`NOTICE.md`](./NOTICE.md)。
 
 | 系列 | 壁纸文件 (`assets/wallpapers/`) | AI 画师精绘超分与高码率 4K 渲染架构 | 可选护字底纱 (`assets/overlays/`) |
 | :--- | :--- | :--- | :--- |

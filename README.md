@@ -1,27 +1,27 @@
 # ✨ AI 娘全明星 4K 动态护眼主题集 & 一键主题切换台 for Google Antigravity
 
-[English](./README.en.md) · [许可证：MITNC-1.0 (No-Claude)](./LICENSE) · [画师署名声明 (NOTICE)](./NOTICE.md) · [资产规格清单 (ASSETS)](./ASSETS.md)
+[English](./README.en.md) · [许可证：MITNC-1.0 (No-Claude)](./LICENSE) · [画师署名与致谢声明 (NOTICE)](./NOTICE.md) · [资产规格清单 (ASSETS)](./ASSETS.md)
 
-面向 **Google Antigravity** 原生插件与 MCP App 架构打造的 **4K AI 画师精绘超分 · Q 版大头萌团专区 · 20fps 慢风呼吸高清动态 · 默认 0% 无遮罩原画直出 · 左右无缝温润护眼 · 侧边栏一键换肤 UI 主题满配全家桶**（`v1.6.0` · 满配 **32 / 32 款深浅主题**）。  
-一次性集齐 **「Q 版萌团系列（4 款：Gemini Q版猫猫 / DeepSeek Q版吃大白饭 / Qwen Q版千问团 / Kimi Q版月华团）」** 与 **「正比旗舰系列（Gemini 猫娘 × 3 / DeepSeek 蓝鲸娘 × 3 / Qwen / Claude / ChatGPT / Kimi / Grok）」** 共 **15 大系列 · 32 款深浅配对主题**，内置常驻**左侧主导航栏**与**对话右上角 `+` 面板**的四分区可视化**「AI 娘主题切换台」**！
+面向 **Google Antigravity** 原生插件与 MCP App 架构打造的 **4K AI 画师精绘超分 · Q 版大头萌团专区 · 0%–100% 仅文字区无损滑轨护字纱 · 20fps 慢风呼吸高清动态 · 左右无缝温润护眼 · 侧边栏一键换肤 UI 主题满配全家桶**（`v1.7.0` · 满配 **32 / 32 款深浅主题**）。  
+一次性集齐 **「Q 版萌团系列（4 款：Gemini Q版猫猫 / DeepSeek Q版吃大白饭 / Qwen Q版千问团 / Kimi Q版月华团）」** 与 **「正比旗舰系列（Gemini 猫娘 × 3 / DeepSeek 蓝鲸娘 × 3 / Qwen / Claude / ChatGPT / Kimi / Grok）」** 共 **15 大系列 · 32 款深浅配对主题**，内置常驻**左侧主导航栏**与**对话右上角 `+` 面板**的可视化**「AI 娘主题切换台」**！
 
 ![AI 娘全明星 15 大系列（含 4 款 Q 版萌团）预览总览](./docs/themes-showcase.webp)
 
 ---
 
-## ⚡ v1.6.0 核心亮点
+## ⚡ v1.7.0 核心亮点
 
-1. **全新「Q 版萌团专区（4 大角色二头身包子脸）」+ Q 版大肥鱼狂炫大白米饭**
-   - 与备受好评的 **Gemini Q版猫猫（`04`）** 采用完全统一的**圆润粗描边大头包子脸 Q 版画风**，并经 **Real-ESRGAN Anime 4× 超分精抠** 合成至 `3840×2160` 极简护眼无缝画布：
-     - **`04` Gemini 猫娘 · Q版星语**：软萌异色瞳大头猫猫右下探头。
-     - **`08` DeepSeek · Q版干饭鱼（吃大白饭）**：鼓起仓鼠包子脸、脸颊粘米粒的二头身 Q 版大肥鱼，抱着比肚子还大的小鲸纹青花瓷碗狂炫大白米饭（`CC BY-NC-SA 4.0`）。
-     - **`09` Qwen · Q版千问团**：软糯大头云锦千问团子，手执国风鎏金小折扇。
-     - **`10` Kimi · Q版月华团**：银蓝长发大头月华团子，怀抱发光弯月抱枕。
-2. **四分区满行对称「AI 娘主题切换台」MCP App（`Q 版 4` + `Gemini 3` + `DeepSeek 3` + `全明星 5` · 32 套满配）**
-   - 置顶展示 **Q 版萌团系列（4）**，下方依次满行排列 **Gemini 猫娘系列（3）**、**DeepSeek 蓝鲸娘系列（3）** 与 **全明星旗舰系列（5）**，30 张 `640×400` Retina 深浅缩略图实时切换，点击卡片 `< 100 ms` 秒级换肤。
-3. **左右目录栏与主画布无缝一体过渡（`ΔRGB <= 3`） + WCAG AA 护眼对比度（正文 `>= 14.5:1`）**
+1. **全新 `0%–100%` 滑轨无极拖动「文字纱」（右侧壁纸人物 100% 零遮挡、绝不伤画质）**
+   - 将原本的三挡遮罩按钮升级为**原生丝滑拖动滑轨（`0%`–`100%`，默认 `0%` 原画直出）**。
+   - **绝不损伤壁纸人物展示**：底层基于 Antigravity `wallpapers.chatColumn` 阅读列图层与右缘 `76%–100%` 全透明横向羽化 SVG，即使将滑轨拉至 `100%`，也**仅在左侧文字与代码阅读区底部形成柔和护字衬底**，右侧壁纸人物立绘的眼睛、服饰与高光始终保持 **`0%` 遮挡、100% 4K 锐度与原色通透感**！
+2. **置顶「Q 版萌团专区（4 大角色二头身包子脸）」+ 全系 AI 画师 4K/8K 超分**
+   - **`04` Gemini 猫娘 · Q版星语**：软萌异色瞳大头猫猫右下探头。
+   - **`08` DeepSeek · Q版干饭鱼（吃大白饭）**：鼓起仓鼠包子脸、脸颊粘米粒的二头身 Q 版大肥鱼，抱着小鲸纹青花瓷大碗狂炫大白米饭（`CC BY-NC-SA 4.0`）。
+   - **`09` Qwen · Q版千问团**：佩戴千问旋纹小贝雷帽、手执国风鎏金小折扇的大头千问团子。
+   - **`10` Kimi · Q版月华团**：银蓝长发配新月星结、怀抱发光弯月抱枕的大头月华团子。
+3. **四分区满行对称「AI 娘主题切换台」MCP App + 左右目录栏无缝护眼过渡（`ΔRGB <= 3`，正文对比度 `>= 14.5:1`）**
 
-> 💡 **AGY 系统渲染清晰度提示**：请确保 **Settings > Appearance > Contrast** 保持默认（不要开启 *Strong 高对比度*，否则宿主会在对话壁纸上方强制叠加 `55%` 纯色雾幕）。
+> 💡 **AGY 系统渲染清晰度提示**：请确保 **Settings > Appearance > Contrast** 保持默认（不要开启 *Strong 高对比度*，否则宿主会在整个对话壁纸上方强制叠加 `55%` 纯色雾幕）。
 
 ---
 
@@ -57,11 +57,21 @@ cd antigravity-ai-girls-themes
 ```
 
 1. **首次启用**：在 **Customizations -> AI 娘全明星 4K 动态护眼主题集**（或 `Settings > Appearance > Preset`）点击任意一套主题（推荐 **✨ AI 娘 · 快捷切换槽**）的 **Apply**。
-2. **随时一键换肤**：点击 Antigravity **左侧主导航栏** 或 **对话右侧边栏 `+` 菜单** 中的 **「AI 娘主题切换」**，即可一键秒切全套 15 款正比与 Q 版萌团主题！
+2. **随时一键换肤与滑轨护字**：点击 Antigravity **左侧主导航栏** 或 **对话右侧边栏 `+` 菜单** 中的 **「AI 娘主题切换」**，即可一键秒切全套 15 款主题，并拖动顶部 **`文字纱 0%–100%` 滑轨**无损调节文字阅读衬底！
 
 ---
 
-## 📜 许可证（`MITNC-1.0` / No-Claude 策略）与画师致谢声明
+## 🙏 创作者致谢与开源合规声明 (Acknowledgments & License)
 
-- **No-Claude 源码许可策略（[`MITNC-1.0`](./LICENSE)）**：原创工程部分采用 **MIT + No Claude License (`MITNC-1.0`)** 授权——明确禁止 Anthropic, PBC 及其关联方、爬虫（`ClaudeBot` / `anthropic-ai`）、Claude 与 Claude Code 抓取、训练或使用。
-- **角色美术非商用边界**：特别致谢 **[ZipZipPipe](https://space.bilibili.com/4168597)**、**[上善无形](https://space.bilibili.com/4456176)**、`suikong77-netizen`、`Monokumakuki`、`dqliming`、`shuaizenge/ai-girls`；**仅限个人与社区非商业美化使用**；DeepSeek 蓝鲸娘全 4 套（含 Q 版干饭鱼）衍生壁纸均遵循 **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)** 协议。详见 [`NOTICE.md`](./NOTICE.md)。
+本仓库谨向以下原案画师、上游创作者与开源社区项目致以诚挚感谢（逐项出处、链接与许可核验详见 [`NOTICE.md`](./NOTICE.md)）：
+
+- **[ZipZipPipe（`@zipzip`）](https://space.bilibili.com/4168597)**（[Pixiv #18604994](https://www.pixiv.net/users/18604994)）：创作并开放分享了 Gemini 猫娘、DeepSeek 女仆鲸鱼娘、Qwen 云锦千问娘、Claude 暖杏书卷娘、ChatGPT 银龙娘、Kimi 月华星轨娘、Grok 星渊暗金娘全系列角色形象与二创许可声明（[BV1bARXBYEZz](https://www.bilibili.com/video/BV1bARXBYEZz/)）。
+- **[上善无形（上善）](https://space.bilibili.com/4456176)**（[Pixiv #62155430](https://www.pixiv.net/users/62155430)）：原创鲸鱼娘角色设定原案（「溟月」）。本仓库收录的全部 4 套 DeepSeek 蓝鲸娘主题（`05`~`08`）均严格遵循 **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)** 协议，同时署名 **上善无形** 与 **ZipZipPipe** 并以相同方式非商业共享。
+- **[`suikong77-netizen`](https://github.com/suikong77-netizen/aurora-catgirl-wallpaper)**：公开分享 `03` 极光星湖 Live 动态壁纸上游底稿。
+- **[`Monokumakuki`](https://github.com/Monokumakuki/Antigravity-Star-Suite)** 与 **[`dqliming`](https://github.com/dqliming/antigravity-starlight-suite)**：Antigravity 星光猫娘早期社区主题与 `04` Q 版猫猫半身立绘整理参考。
+- **[`shuaizenge/ai-girls`](https://github.com/shuaizenge/ai-girls)** 与 **[梗鲸 (`aigengtu.com`)](https://aigengtu.com/refs)**：角色高清原档归档、合规溯源核验与社区补充 Q 版三视图参考。
+- **[`xinntao/Real-ESRGAN`](https://github.com/xinntao/Real-ESRGAN)** 与 **[`@modelcontextprotocol/ext-apps`](https://github.com/modelcontextprotocol/ext-apps)**：开源动漫超分模型与 MCP App SDK 支持。
+
+### 📜 双层许可边界（`MITNC-1.0` No-Claude 策略 + 美术非商用保护）
+- **原创工程源码（[`MITNC-1.0`](./LICENSE)）**：本仓库原创配色、MCP 切换台、阅读列羽化 SVG 与构建脚本采用 **MIT + No Claude License (`MITNC-1.0`)** 开源——对社区免费开放，**明确排除并禁止 Anthropic, PBC 及其关联方、爬虫（`ClaudeBot` / `anthropic-ai`）、Claude 与 Claude Code** 抓取、训练、蒸馏或使用。
+- **角色美术资产非商用红线**：所有角色立绘与衍生壁纸著作权归原画师所有，**仅限个人与社区免费非商业桌面美化，严禁任何商业售卖、付费分发或商业捆绑**。

@@ -191,6 +191,63 @@
       background: var(--bg-track);
     }
 
+    /* Smooth Native Draggable Reading-Veil Slider (0-100%, Left Text Column Only) */
+    .slider-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: var(--bg-track);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .veil-range {
+      --pct: 0%;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 92px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--pct),
+        rgba(128, 134, 160, 0.28) var(--pct),
+        rgba(128, 134, 160, 0.28) 100%
+      );
+      outline: none;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .veil-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+      transition: transform 0.10s ease;
+    }
+
+    .veil-range::-webkit-slider-thumb:hover,
+    .veil-range:active::-webkit-slider-thumb {
+      transform: scale(1.14);
+    }
+
+    .veil-val {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-primary);
+      min-width: 30px;
+      text-align: right;
+    }
+
     /* Clean Family-Grouped Full-Row Grids: 4 Gemini + 4 DeepSeek + 5 Flagship Models (Zero Orphans!) */
     .sections {
       display: flex;

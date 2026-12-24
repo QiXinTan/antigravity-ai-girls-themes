@@ -18581,7 +18581,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.6.0";
+var PLUGIN_VERSION = "1.7.0";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18634,13 +18634,21 @@ var SERIES = catalog_default.series;
 var SERIES_IDS = SERIES.map((s) => s.id);
 var DEFAULT_STATE = {
   activeSeriesId: "01-gemini-starsea",
-  clarityTier: "pure",
-  // "pure" (0% overlay, sharpest default!) | "veil" | "read"
+  veilPercent: 0,
+  // 0..100 continuous reading-column veil opacity (0 = 0% raw 4K straight out; right-side character is ALWAYS 0% untouched!)
   auroraLive: true,
   syncAllActive: true,
   // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
   updatedAt: null
 };
+function normalizeVeilPercent(raw) {
+  if (typeof raw?.veilPercent === "number" && Number.isFinite(raw.veilPercent)) {
+    return Math.max(0, Math.min(100, Math.round(raw.veilPercent)));
+  }
+  if (raw?.clarityTier === "veil") return 35;
+  if (raw?.clarityTier === "read") return 75;
+  return 0;
+}
 function loadState() {
   try {
     if (!import_node_fs.default.existsSync(STATE_PATH)) return { ...DEFAULT_STATE };
@@ -18648,7 +18656,7 @@ function loadState() {
     const mappedId = LEGACY_SERIES_MAP[raw?.activeSeriesId] || raw?.activeSeriesId;
     return {
       activeSeriesId: SERIES_IDS.includes(mappedId) ? mappedId : DEFAULT_STATE.activeSeriesId,
-      clarityTier: ["pure", "veil", "read"].includes(raw?.clarityTier) ? raw.clarityTier : DEFAULT_STATE.clarityTier,
+      veilPercent: normalizeVeilPercent(raw),
       auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
       syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
       updatedAt: raw?.updatedAt || null
@@ -18673,11 +18681,12 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
     home: { src: mdata.home, rendering: "auto", opacity: 1 },
     chat: { src: chatSrc, rendering: "auto", opacity: 1 }
   };
-  if (state.clarityTier !== "pure") {
+  const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
+  if (vp > 0) {
     wallpapers.chatColumn = {
-      src: `assets/overlays/${state.clarityTier}-${seriesEntry.family}-${mode}.svg`,
+      src: `assets/overlays/read-${seriesEntry.family}-${mode}.svg`,
       rendering: "auto",
-      opacity: 1
+      opacity: Number((vp / 100).toFixed(2))
     };
   }
   return {
@@ -18819,11 +18828,12 @@ var TOOLS = [
   },
   {
     name: "update_clarity_fx",
-    title: "\u8C03\u6574\u753B\u9762\u906E\u7F69\u4E0E\u6781\u5149 Live \u52A8\u6548",
-    description: "\u4F9B\u5207\u6362\u53F0\u524D\u7AEF\u5B9E\u65F6\u5207\u6362 0% \u539F\u753B\u65E0\u906E\u7F69 / \u8F7B\u67D4\u62A4\u5B57\u7EB1 / \u5F3A\u6548\u9605\u8BFB\u7EB1\u53CA\u6781\u5149\u52A8\u6001/4K\u9759\u6001\u6A21\u5F0F\u3002",
+    title: "\u65E0\u6781\u8C03\u8282\u6587\u5B57\u533A\u62A4\u5B57\u5E95\u7EB1\u4E0E\u6781\u5149 Live \u52A8\u6548",
+    description: "\u4F9B\u5207\u6362\u53F0\u6ED1\u8F68 0%-100% \u65E0\u6781\u8C03\u8282\u5DE6\u4FA7\u6587\u5B57\u533A\u62A4\u5B57\u5E95\u7EB1\u6D53\u5EA6\uFF080% \u4E3A\u539F\u753B\u76F4\u51FA\uFF0C\u53F3\u4FA7\u58C1\u7EB8\u4EBA\u7269\u59CB\u7EC8 0% \u96F6\u906E\u6321\uFF09\uFF0C\u4EE5\u53CA\u5207\u6362\u6781\u5149\u52A8\u6001/4K\u9759\u6001\u6A21\u5F0F\u3002",
     inputSchema: {
       type: "object",
       properties: {
+        veilPercent: { type: "number", minimum: 0, maximum: 100 },
         clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
         auroraLive: { type: "boolean" },
         syncAllActive: { type: "boolean" }
@@ -18894,7 +18904,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [
           {
             type: "text",
-            text: `\u5DF2\u6253\u5F00\u300CAI \u5A18\u4E3B\u9898\u5207\u6362\u53F0\u300D\uFF08v${PLUGIN_VERSION}\uFF09\u3002\u5F53\u524D\u89D2\u8272\uFF1A${chosen.label}\uFF1B\u6E05\u6670\u5EA6\u6A21\u5F0F\uFF1A${st.clarityTier}\uFF1B\u6781\u5149\u6A21\u5F0F\uFF1A${st.auroraLive ? "Live \u52A8\u6001" : "4K \u9759\u6001"}\u3002`
+            text: `\u5DF2\u6253\u5F00\u300CAI \u5A18\u4E3B\u9898\u5207\u6362\u53F0\u300D\uFF08v${PLUGIN_VERSION}\uFF09\u3002\u5F53\u524D\u89D2\u8272\uFF1A${chosen.label}\uFF1B\u6587\u5B57\u62A4\u5B57\u7EB1\uFF1A${st.veilPercent}%\uFF08\u53F3\u4FA7\u4EBA\u7269\u96F6\u906E\u6321\uFF09\uFF1B\u6781\u5149\u6A21\u5F0F\uFF1A${st.auroraLive ? "Live \u52A8\u6001" : "4K \u9759\u6001"}\u3002`
           }
         ],
         structuredContent: payload
@@ -18926,8 +18936,10 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       };
     }
     if (name === "update_clarity_fx") {
-      if (["pure", "veil", "read"].includes(args.clarityTier)) {
-        st.clarityTier = args.clarityTier;
+      if (typeof args.veilPercent === "number" && Number.isFinite(args.veilPercent)) {
+        st.veilPercent = Math.max(0, Math.min(100, Math.round(args.veilPercent)));
+      } else if (["pure", "veil", "read"].includes(args.clarityTier)) {
+        st.veilPercent = args.clarityTier === "pure" ? 0 : args.clarityTier === "veil" ? 35 : 75;
       }
       if (typeof args.auroraLive === "boolean") {
         st.auroraLive = args.auroraLive;
@@ -18937,12 +18949,12 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       }
       st = saveState(st);
       applyStateToThemes(st);
-      const tierLabel = st.clarityTier === "pure" ? "\u539F\u753B 0%" : st.clarityTier === "veil" ? "\u67D4\u7EB1\u886C\u5E95" : "\u9605\u8BFB\u589E\u5F3A";
+      const tierLabel = st.veilPercent === 0 ? "\u539F\u753B 0% \u76F4\u51FA" : `\u62A4\u5B57\u7EB1 ${st.veilPercent}%`;
       return {
-        content: [{ type: "text", text: `\u5DF2\u66F4\u65B0\u6E05\u6670\u5EA6\u4E0E\u52A8\u6548\uFF1A${tierLabel}` }],
+        content: [{ type: "text", text: `\u5DF2\u66F4\u65B0\u6587\u5B57\u62A4\u5B57\u7EB1\u4E0E\u52A8\u6548\uFF1A${tierLabel}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel} \xB7 \u6781\u5149${st.auroraLive ? "\u52A8\u6001" : "\u9759\u6001"}`
+          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel}\uFF08\u4EBA\u7269\u96F6\u906E\u6321\uFF09 \xB7 \u6781\u5149${st.auroraLive ? "\u52A8\u6001" : "\u9759\u6001"}`
         }
       };
     }

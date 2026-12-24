@@ -2,9 +2,10 @@
   <defs>
     <linearGradient id="rv" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#17161B" stop-opacity="0" />
-      <stop offset="8%" stop-color="#17161B" stop-opacity="0.46" />
-      <stop offset="36%" stop-color="#17161B" stop-opacity="0.36" />
-      <stop offset="58%" stop-color="#17161B" stop-opacity="0" />
+      <stop offset="7%" stop-color="#17161B" stop-opacity="0.64" />
+      <stop offset="46%" stop-color="#17161B" stop-opacity="0.54" />
+      <stop offset="66%" stop-color="#17161B" stop-opacity="0.16" />
+      <stop offset="76%" stop-color="#17161B" stop-opacity="0" />
       <stop offset="100%" stop-color="#17161B" stop-opacity="0" />
     </linearGradient>
   </defs>

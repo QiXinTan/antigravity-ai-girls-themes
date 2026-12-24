@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.6.0" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.7.0" }, {});
 
 const uiState = {
   payload: null,
@@ -14,6 +14,10 @@ const uiState = {
   toastTimer: null,
   hostTheme: "dark",
   previewMode: null, // null = follow hostTheme; "light" | "dark" = user override
+  liveVeil: null, // live slider value during drag
+  veilInFlight: false,
+  pendingVeil: null,
+  veilDebounceTimer: null,
 };
 
 function esc(s) {
@@ -57,6 +61,38 @@ async function callTool(name, args = {}) {
   } finally {
     uiState.busy = false;
     render();
+  }
+}
+
+async function syncVeilSlider(targetPct, showDoneToast = false) {
+  uiState.pendingVeil = targetPct;
+  if (uiState.veilInFlight) return;
+  uiState.veilInFlight = true;
+  try {
+    while (uiState.pendingVeil !== null) {
+      const nextVal = uiState.pendingVeil;
+      uiState.pendingVeil = null;
+      if (uiState.payload?.state) {
+        uiState.payload.state.veilPercent = nextVal;
+      }
+      const res = await app.callServerTool({
+        name: "update_clarity_fx",
+        arguments: { veilPercent: nextVal },
+      });
+      const sc = res?.structuredContent;
+      if (sc && sc.ok !== false && uiState.pendingVeil === null) {
+        uiState.payload = sc;
+        if (showDoneToast && sc.toast) {
+          showToast(sc.toast);
+          render();
+        }
+      }
+    }
+  } catch (err) {
+    showToast(`护字纱更新失败：${err?.message || err}`);
+    render();
+  } finally {
+    uiState.veilInFlight = false;
   }
 }
 
@@ -148,12 +184,21 @@ function render() {
       </div>
 
       <div class="controls">
-        <div class="ctrl-group">
-          <span class="ctrl-caption">遮罩</span>
-          <div class="seg" role="group" aria-label="画面遮罩">
-            <button class="${st.clarityTier === "pure" ? "active" : ""}" data-tier="pure" ${dis} title="0% 遮罩原画直出（最高锐度）">原画 0%</button>
-            <button class="${st.clarityTier === "veil" ? "active" : ""}" data-tier="veil" ${dis} title="仅左侧文字区叠加轻柔护字衬底">柔纱</button>
-            <button class="${st.clarityTier === "read" ? "active" : ""}" data-tier="read" ${dis} title="长文本阅读增强衬底">阅读</button>
+        <div class="ctrl-group" title="仅在左侧文字阅读区叠加羽化衬底（0% 为原画直出；右侧壁纸人物区域始终 0% 零遮挡、绝不伤画质）">
+          <span class="ctrl-caption">文字纱</span>
+          <div class="slider-box">
+            <input
+              id="veil-slider"
+              class="veil-range"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value="${Number(uiState.liveVeil ?? st.veilPercent ?? 0)}"
+              style="--pct:${Number(uiState.liveVeil ?? st.veilPercent ?? 0)}%"
+              aria-label="左侧文字区护字底纱浓度"
+            />
+            <span id="veil-val" class="veil-val">${Number(uiState.liveVeil ?? st.veilPercent ?? 0)}%</span>
           </div>
         </div>
 
@@ -201,14 +246,29 @@ function render() {
     });
   });
 
-  root.querySelectorAll("[data-tier]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const nextTier = btn.getAttribute("data-tier");
-      if (nextTier !== st.clarityTier) {
-        callTool("update_clarity_fx", { clarityTier: nextTier });
-      }
+  const veilSlider = root.querySelector("#veil-slider");
+  const veilValEl = root.querySelector("#veil-val");
+  if (veilSlider && veilValEl) {
+    veilSlider.addEventListener("input", () => {
+      const v = Number(veilSlider.value);
+      uiState.liveVeil = v;
+      veilValEl.textContent = `${v}%`;
+      veilSlider.style.setProperty("--pct", `${v}%`);
+      if (uiState.veilDebounceTimer) clearTimeout(uiState.veilDebounceTimer);
+      uiState.veilDebounceTimer = setTimeout(() => {
+        syncVeilSlider(v, false);
+      }, 110);
     });
-  });
+    veilSlider.addEventListener("change", () => {
+      const v = Number(veilSlider.value);
+      uiState.liveVeil = null;
+      if (uiState.veilDebounceTimer) {
+        clearTimeout(uiState.veilDebounceTimer);
+        uiState.veilDebounceTimer = null;
+      }
+      syncVeilSlider(v, true);
+    });
+  }
 
   root.querySelectorAll("[data-aurora]").forEach((btn) => {
     btn.addEventListener("click", () => {

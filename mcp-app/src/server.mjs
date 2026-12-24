@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.6.0";
+const PLUGIN_VERSION = "1.7.0";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -70,11 +70,20 @@ const SERIES_IDS = SERIES.map((s) => s.id);
 
 const DEFAULT_STATE = {
   activeSeriesId: "01-gemini-starsea",
-  clarityTier: "pure", // "pure" (0% overlay, sharpest default!) | "veil" | "read"
+  veilPercent: 0, // 0..100 continuous reading-column veil opacity (0 = 0% raw 4K straight out; right-side character is ALWAYS 0% untouched!)
   auroraLive: true,
   syncAllActive: true, // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
   updatedAt: null,
 };
+
+function normalizeVeilPercent(raw) {
+  if (typeof raw?.veilPercent === "number" && Number.isFinite(raw.veilPercent)) {
+    return Math.max(0, Math.min(100, Math.round(raw.veilPercent)));
+  }
+  if (raw?.clarityTier === "veil") return 35;
+  if (raw?.clarityTier === "read") return 75;
+  return 0;
+}
 
 function loadState() {
   try {
@@ -83,7 +92,7 @@ function loadState() {
     const mappedId = LEGACY_SERIES_MAP[raw?.activeSeriesId] || raw?.activeSeriesId;
     return {
       activeSeriesId: SERIES_IDS.includes(mappedId) ? mappedId : DEFAULT_STATE.activeSeriesId,
-      clarityTier: ["pure", "veil", "read"].includes(raw?.clarityTier) ? raw.clarityTier : DEFAULT_STATE.clarityTier,
+      veilPercent: normalizeVeilPercent(raw),
       auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
       syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
       updatedAt: raw?.updatedAt || null,
@@ -110,11 +119,12 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
     home: { src: mdata.home, rendering: "auto", opacity: 1 },
     chat: { src: chatSrc, rendering: "auto", opacity: 1 },
   };
-  if (state.clarityTier !== "pure") {
+  const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
+  if (vp > 0) {
     wallpapers.chatColumn = {
-      src: `assets/overlays/${state.clarityTier}-${seriesEntry.family}-${mode}.svg`,
+      src: `assets/overlays/read-${seriesEntry.family}-${mode}.svg`,
       rendering: "auto",
-      opacity: 1,
+      opacity: Number((vp / 100).toFixed(2)),
     };
   }
   return {
@@ -272,11 +282,12 @@ const TOOLS = [
   },
   {
     name: "update_clarity_fx",
-    title: "调整画面遮罩与极光 Live 动效",
-    description: "供切换台前端实时切换 0% 原画无遮罩 / 轻柔护字纱 / 强效阅读纱及极光动态/4K静态模式。",
+    title: "无极调节文字区护字底纱与极光 Live 动效",
+    description: "供切换台滑轨 0%-100% 无极调节左侧文字区护字底纱浓度（0% 为原画直出，右侧壁纸人物始终 0% 零遮挡），以及切换极光动态/4K静态模式。",
     inputSchema: {
       type: "object",
       properties: {
+        veilPercent: { type: "number", minimum: 0, maximum: 100 },
         clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
         auroraLive: { type: "boolean" },
         syncAllActive: { type: "boolean" },
@@ -354,7 +365,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [
           {
             type: "text",
-            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；清晰度模式：${st.clarityTier}；极光模式：${st.auroraLive ? "Live 动态" : "4K 静态"}。`,
+            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；文字护字纱：${st.veilPercent}%（右侧人物零遮挡）；极光模式：${st.auroraLive ? "Live 动态" : "4K 静态"}。`,
           },
         ],
         structuredContent: payload,
@@ -391,8 +402,10 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     }
 
     if (name === "update_clarity_fx") {
-      if (["pure", "veil", "read"].includes(args.clarityTier)) {
-        st.clarityTier = args.clarityTier;
+      if (typeof args.veilPercent === "number" && Number.isFinite(args.veilPercent)) {
+        st.veilPercent = Math.max(0, Math.min(100, Math.round(args.veilPercent)));
+      } else if (["pure", "veil", "read"].includes(args.clarityTier)) {
+        st.veilPercent = args.clarityTier === "pure" ? 0 : args.clarityTier === "veil" ? 35 : 75;
       }
       if (typeof args.auroraLive === "boolean") {
         st.auroraLive = args.auroraLive;
@@ -402,17 +415,12 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       }
       st = saveState(st);
       applyStateToThemes(st);
-      const tierLabel =
-        st.clarityTier === "pure"
-          ? "原画 0%"
-          : st.clarityTier === "veil"
-            ? "柔纱衬底"
-            : "阅读增强";
+      const tierLabel = st.veilPercent === 0 ? "原画 0% 直出" : `护字纱 ${st.veilPercent}%`;
       return {
-        content: [{ type: "text", text: `已更新清晰度与动效：${tierLabel}` }],
+        content: [{ type: "text", text: `已更新文字护字纱与动效：${tierLabel}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `已应用：${tierLabel} · 极光${st.auroraLive ? "动态" : "静态"}`,
+          toast: `已应用：${tierLabel}（人物零遮挡） · 极光${st.auroraLive ? "动态" : "静态"}`,
         },
       };
     }
