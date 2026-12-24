@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换台", version: "1.2.0" }, {});
+const app = new App({ name: "AI 娘主题切换台", version: "1.2.4" }, {});
 
 const uiState = {
   payload: null,
@@ -144,7 +144,7 @@ function render() {
     <div class="grid">${cardsHtml}</div>
 
     <div class="tip">
-      💡 <strong>清晰度小贴士：</strong>① 本面板已彻底移除覆盖右侧人物的雾面遮罩；若您在 <strong>Settings &gt; Appearance &gt; Contrast</strong> 中开启了 <em>Strong（高对比度）</em>，AGY 系统会强制叠加一层 55% 纯色雾幕，建议保持默认对比度以获得 4K 原画级锐度。② 首页（New Chat）底部渐隐为 AGY 系统内置纵向遮罩，进入任意对话页即可欣赏完整超清立绘。
+      💡 <strong>使用与超清小贴士：</strong>① 若当前仍处于系统内置 <em>Default</em> 主题，首次请先在 <strong>Settings &gt; Appearance &gt; Preset</strong> 中选用任一本插件主题（推荐「<strong>${esc(p.quickSlotLabel)}</strong>」），此后在本面板点击任意角色卡片即可零延迟实时换肤。② 若在 <strong>Settings &gt; Appearance &gt; Contrast</strong> 开启了 <em>Strong（高对比度）</em>，AGY 会强制叠加 55% 纯色雾幕，建议保持默认对比度以获得原画级锐度。
     </div>
 
     ${uiState.toast ? `<div class="toast">${esc(uiState.toast)}</div>` : ""}
@@ -195,16 +195,27 @@ app.onhostcontextchanged = (ctx) => {
   }
 };
 
-await app.connect();
-const ctx = app.getHostContext();
-if (ctx?.theme) {
-  uiState.hostTheme = ctx.theme;
-  document.documentElement.setAttribute("data-theme", ctx.theme);
-  applyDocumentTheme(ctx.theme);
-}
-if (ctx?.styles?.variables) {
-  applyHostStyleVariables(ctx.styles.variables);
-}
-if (!uiState.payload) {
-  await callTool("get_switcher_state", {});
-}
+render();
+
+(async () => {
+  try {
+    await app.connect();
+    const ctx = app.getHostContext();
+    if (ctx?.theme) {
+      uiState.hostTheme = ctx.theme;
+      document.documentElement.setAttribute("data-theme", ctx.theme);
+      applyDocumentTheme(ctx.theme);
+    }
+    if (ctx?.styles?.variables) {
+      applyHostStyleVariables(ctx.styles.variables);
+    }
+    if (!uiState.payload) {
+      await callTool("get_switcher_state", {});
+    }
+  } catch (err) {
+    const root = document.getElementById("app");
+    if (root) {
+      root.innerHTML = `<div class="hero"><h1>⚠️ 主题切换台连接异常</h1><p class="sub">${esc(err?.message || String(err))}</p></div>`;
+    }
+  }
+})();

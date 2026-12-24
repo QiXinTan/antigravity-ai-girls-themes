@@ -24,17 +24,30 @@ const uiBundle = await esbuild.build({
   entryPoints: [path.join(dir, "src", "app.js")],
   bundle: true,
   platform: "browser",
-  target: "es2022",
-  format: "esm",
+  target: "es2020",
+  format: "iife",
   write: false,
   minify: true,
 });
 
 const jsCode = uiBundle.outputFiles[0].text;
+// Smoke-check compiled JS syntax before inlining
+new Function(jsCode);
+
 const tpl = fs.readFileSync(path.join(dir, "src", "template.html"), "utf8");
-// Escape "</script" inside bundled JS just in case
+// Escape "</script" inside bundled JS and MUST use a function replacer () => ...
+// so String.prototype.replace never expands "$&", "$`", "$'", or "$$" inside minified JS!
 const safeJs = jsCode.replace(/<\/script/gi, "<\\/script");
-const finalHtml = tpl.replace("<!--__INLINE_SCRIPT__-->", `<script type="module">\n${safeJs}\n</script>`);
+const finalHtml = tpl.replace("<!--__INLINE_SCRIPT__-->", () => `<script>\n${safeJs}\n</script>`);
+if (finalHtml.includes("<!--__INLINE_SCRIPT__-->")) {
+  throw new Error("Template replacement failed: placeholder still present in app.html");
+}
+const inlineMatch = finalHtml.match(/<script>\n([\s\S]*)\n<\/script>/);
+if (!inlineMatch) {
+  throw new Error("Failed to locate inlined <script> in built app.html");
+}
+// Verify the exact inlined script inside finalHtml parses without SyntaxError
+new Function(inlineMatch[1]);
 const outHtmlPath = path.join(distDir, "app.html");
 fs.writeFileSync(outHtmlPath, finalHtml, "utf8");
 

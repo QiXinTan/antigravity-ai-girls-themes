@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.2.3";
+const PLUGIN_VERSION = "1.2.4";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -141,6 +141,19 @@ function applyStateToThemes(state) {
       const obj = buildThemePayload(tid, s.label, mode, targetSeries, state);
       writeJsonAtomic(path.join(themesDir, `${tid}.json`), obj);
     }
+  }
+
+  // Trigger Antigravity's fsnotify plugin watcher so updated theme definitions stream to the UI immediately
+  try {
+    const manifestPath = path.join(PLUGIN_ROOT, "plugin.json");
+    if (fs.existsSync(manifestPath)) {
+      const rawManifest = fs.readFileSync(manifestPath, "utf8");
+      const tmpManifest = `${manifestPath}.tmp.${process.pid}`;
+      fs.writeFileSync(tmpManifest, rawManifest, "utf8");
+      fs.renameSync(tmpManifest, manifestPath);
+    }
+  } catch {
+    // ignore manifest touch error
   }
 }
 
@@ -296,9 +309,9 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
         mimeType: APP_MIME,
         text: readAppHtml(),
         _meta: {
-        ui: { prefersBorder: false },
-        "com.google.antigravity/ui": { appOrigin: "agy-mcp-app" },
-      },
+          ui: { prefersBorder: false },
+          "com.google.antigravity/ui": { appOrigin: "agy-mcp-app" },
+        },
       },
     ],
   };

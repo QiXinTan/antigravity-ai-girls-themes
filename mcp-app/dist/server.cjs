@@ -18076,7 +18076,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.2.3";
+var PLUGIN_VERSION = "1.2.4";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18190,6 +18190,16 @@ function applyStateToThemes(state) {
       const obj = buildThemePayload(tid, s.label, mode, targetSeries, state);
       writeJsonAtomic(import_node_path.default.join(themesDir, `${tid}.json`), obj);
     }
+  }
+  try {
+    const manifestPath = import_node_path.default.join(PLUGIN_ROOT, "plugin.json");
+    if (import_node_fs.default.existsSync(manifestPath)) {
+      const rawManifest = import_node_fs.default.readFileSync(manifestPath, "utf8");
+      const tmpManifest = `${manifestPath}.tmp.${process.pid}`;
+      import_node_fs.default.writeFileSync(tmpManifest, rawManifest, "utf8");
+      import_node_fs.default.renameSync(tmpManifest, manifestPath);
+    }
+  } catch {
   }
 }
 function buildClientPayload(state) {
