@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.4.0" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.5.0" }, {});
 
 const uiState = {
   payload: null,
@@ -85,13 +85,12 @@ function render() {
   const dis = uiState.busy ? "disabled" : "";
   const effPreview = uiState.previewMode || uiState.hostTheme || "dark";
 
-  const cardsHtml = p.series
-    .map((s) => {
-      const isSel = s.id === st.activeSeriesId;
-      const img = resolvePreviewSrc(s.thumbKey, effPreview);
-      const bgSw = effPreview === "light" ? s.lightBg : s.darkBg;
-      const acSw = effPreview === "light" ? s.lightAccent : s.darkAccent;
-      return `
+  const renderCard = (s) => {
+    const isSel = s.id === st.activeSeriesId;
+    const img = resolvePreviewSrc(s.thumbKey, effPreview);
+    const bgSw = effPreview === "light" ? s.lightBg : s.darkBg;
+    const acSw = effPreview === "light" ? s.lightAccent : s.darkAccent;
+    return `
       <button class="card ${isSel ? "selected" : ""}" data-series="${esc(s.id)}" ${dis}>
         <div class="thumb-wrap">
           <img class="thumb" src="${img}" alt="${esc(s.shortName)}" decoding="async" />
@@ -113,8 +112,27 @@ function render() {
           <div class="card-desc">${esc(s.subtitle)}</div>
         </div>
       </button>`;
-    })
-    .join("");
+  };
+
+  const geminiList = p.series.filter((s) => s.family === "gemini" || s.family === "aurora");
+  const deepseekList = p.series.filter((s) => s.family === "deepseek");
+  const otherList = p.series.filter((s) => s.family !== "gemini" && s.family !== "aurora" && s.family !== "deepseek");
+
+  const sectionsHtml = `
+    <div class="sections">
+      <div class="sec">
+        <div class="sec-head"><span>Gemini 猫娘系列</span><span class="sec-count">${geminiList.length}</span><span class="sec-line"></span></div>
+        <div class="grid-4">${geminiList.map(renderCard).join("")}</div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><span>DeepSeek 蓝鲸娘系列</span><span class="sec-count">${deepseekList.length}</span><span class="sec-line"></span></div>
+        <div class="grid-4">${deepseekList.map(renderCard).join("")}</div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><span>全明星旗舰系列</span><span class="sec-count">${otherList.length}</span><span class="sec-line"></span></div>
+        <div class="grid-5">${otherList.map(renderCard).join("")}</div>
+      </div>
+    </div>`;
 
   root.innerHTML = `
     <div class="topbar">
@@ -146,7 +164,7 @@ function render() {
           <span class="ctrl-caption">范围</span>
           <div class="seg" role="group" aria-label="切换范围">
             <button class="${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis} title="点击卡片即刻热切当前正在使用的任意本插件主题">全局热切</button>
-            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 24 套独立角色预设">仅快捷槽</button>
+            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 26 套独立角色预设">仅快捷槽</button>
           </div>
         </div>
 
@@ -158,11 +176,11 @@ function render() {
           </div>
         </div>
 
-        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-12 共 24 套主题恢复为各自独立的角色预设">重置预设</button>
+        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-13 共 26 套主题恢复为各自独立的角色预设">重置预设</button>
       </div>
     </div>
 
-    <div class="grid">${cardsHtml}</div>
+    ${sectionsHtml}
 
     <div class="footer-note">
       <span>点击任意卡片即时换肤。若当前为系统默认主题，首次请先在 Settings → Appearance → Preset 选用任一本插件主题。</span>

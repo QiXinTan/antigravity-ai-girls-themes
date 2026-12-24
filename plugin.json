@@ -1,14 +1,14 @@
 {
   "name": "ai-girls-themes",
   "displayName": "AI 娘全明星 4K 动态护眼主题集",
-  "description": "面向 Google Antigravity 的 4K 超清 AI 画师精绘超分护眼 UI 主题全家桶与一键主题切换台：收录 Gemini 猫娘（星海 / 星眸特写 AI 精绘 / 极光星湖丝滑飘发 Live / 星语半身）、DeepSeek 蓝鲸娘（沧溟蓝鲸娘 / 鲸语手账娘 / 星渊鲸歌）、Qwen 云锦千问娘、Claude 暖杏书卷娘、ChatGPT 银龙娘、Kimi 月华娘、Grok 星渊娘共 12 大系列 · 26 款深浅主题，默认 0% 无遮罩原画直出，内置侧边栏可视化一键换肤。",
-  "version": "1.4.0",
+  "description": "面向 Google Antigravity 的 4K 超清 AI 画师精绘超分护眼 UI 主题全家桶与一键主题切换台：收录 Gemini 猫娘（星海 / 星眸特写 AI 精绘 / 极光星湖丝滑飘发 Live / 星语半身）、DeepSeek 蓝鲸娘（沧溟蓝鲸娘 / 鲸语手账娘 / 星渊鲸歌 / 干饭大肥鱼吃大米饭）、Qwen 云锦千问娘、Claude 暖杏书卷娘、ChatGPT 银龙娘、Kimi 月华娘、Grok 星渊娘共 13 大系列 · 28 款深浅主题，默认 0% 无遮罩原画直出，内置侧边栏可视化一键换肤。",
+  "version": "1.5.0",
   "logo": "assets/logo.png",
   "homepage": "https://github.com/QiXinTan/antigravity-ai-girls-themes",
   "repository": "https://github.com/QiXinTan/antigravity-ai-girls-themes",
   "suggestedPrompts": [
     "打开 AI 娘主题切换台",
-    "帮我把主题切换到 DeepSeek 鲸语手账娘",
+    "帮我把主题切换到 DeepSeek 干饭大肥鱼",
     "帮我把主题切换到 Gemini 星眸特写"
   ]
 }

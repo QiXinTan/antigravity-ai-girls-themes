@@ -1,0 +1,57 @@
+{
+  "id": "08-deepseek-rice-light",
+  "label": "DeepSeek · 干饭大肥鱼",
+  "mode": "light",
+  "seeds": {
+    "background": "#F2F5F8",
+    "foreground": "#162030",
+    "primary": "#1856BE",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#9E4A06",
+    "sidebar": "#F0F3F7F5",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#0284C720",
+    "border": "#1D4ED81C",
+    "cardBorder": "#1D4ED82E",
+    "link": "#1650B5",
+    "success": "#0D7563",
+    "warning": "#9C4C00",
+    "error": "#BD1C38",
+    "sidebarStrong": "#E6ECF3",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#1856BE45",
+    "cardBorderStrong": "#1856BE59"
+  },
+  "syntax": {
+    "comment": "#526078",
+    "punctuation": "#3B4A62",
+    "property": "#1650B5",
+    "deleted": "#BD1C38",
+    "inserted": "#0D7563",
+    "tag": "#A11E5E",
+    "constant": "#9E4A06",
+    "number": "#9E4A06",
+    "string": "#0C6D59",
+    "attrName": "#5B32BA",
+    "builtin": "#0B687A",
+    "operator": "#1856BE",
+    "variable": "#162030",
+    "attrValue": "#0C6D59",
+    "keyword": "#1856BE",
+    "function": "#1650B5",
+    "className": "#964800",
+    "regex": "#0B687A"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/deepseek_rice_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/deepseek_rice_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

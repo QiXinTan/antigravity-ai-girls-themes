@@ -17779,8 +17779,106 @@ var catalog_default = {
       }
     },
     {
-      id: "08-qwen-qianwen",
-      thumbKey: "08-qwen-brocade",
+      id: "08-deepseek-rice",
+      thumbKey: "08-deepseek-rice",
+      label: "DeepSeek \xB7 \u5E72\u996D\u5927\u80A5\u9C7C",
+      shortName: "DeepSeek \u5403\u5927\u7C73\u996D",
+      tag: "4K \u753B\u5E08\u91CD\u7ED8",
+      subtitle: "\u6367\u5927\u7897\u70ED\u6C14\u5927\u767D\u7C73\u996D \xB7 \u6696\u74F7\u6D77\u76D0\u65E0\u7F1D\u680F",
+      family: "deepseek",
+      hasLive: false,
+      dark: {
+        home: "assets/wallpapers/deepseek_rice_dark_4k.webp",
+        chat: "assets/wallpapers/deepseek_rice_dark_4k.webp",
+        seeds: {
+          background: "#0E182B",
+          foreground: "#F0F4FA",
+          primary: "#7CC8FF",
+          primaryForeground: "#0A1324",
+          codeForeground: "#FFD88A",
+          sidebar: "#0D1729F2",
+          card: "#16243FE6",
+          homeGlow: "#38BDF83E",
+          border: "#60A5FA22",
+          cardBorder: "#93C5FD38",
+          link: "#88D2FF",
+          success: "#6EE7C8",
+          warning: "#FFD666",
+          error: "#FF94A8",
+          sidebarStrong: "#0B1322",
+          cardStrong: "#1C2E50",
+          borderStrong: "#93C5FD55",
+          cardBorderStrong: "#BFDBFE6B"
+        },
+        syntax: {
+          comment: "#96AED8",
+          punctuation: "#C8DAF8",
+          property: "#85CEFF",
+          deleted: "#FF94A8",
+          inserted: "#78F0CE",
+          tag: "#FFA1CA",
+          constant: "#FFD88A",
+          number: "#FFD88A",
+          string: "#78F0CE",
+          attrName: "#C2B8FF",
+          builtin: "#76E8F5",
+          operator: "#8EC8FF",
+          variable: "#F0F4FA",
+          attrValue: "#78F0CE",
+          keyword: "#A8C8FF",
+          function: "#7CC8FF",
+          className: "#FFE082",
+          regex: "#76E8F5"
+        }
+      },
+      light: {
+        home: "assets/wallpapers/deepseek_rice_light_4k.webp",
+        chat: "assets/wallpapers/deepseek_rice_light_4k.webp",
+        seeds: {
+          background: "#F2F5F8",
+          foreground: "#162030",
+          primary: "#1856BE",
+          primaryForeground: "#FFFFFF",
+          codeForeground: "#9E4A06",
+          sidebar: "#F0F3F7F5",
+          card: "#FFFFFFEB",
+          homeGlow: "#0284C720",
+          border: "#1D4ED81C",
+          cardBorder: "#1D4ED82E",
+          link: "#1650B5",
+          success: "#0D7563",
+          warning: "#9C4C00",
+          error: "#BD1C38",
+          sidebarStrong: "#E6ECF3",
+          cardStrong: "#FFFFFF",
+          borderStrong: "#1856BE45",
+          cardBorderStrong: "#1856BE59"
+        },
+        syntax: {
+          comment: "#526078",
+          punctuation: "#3B4A62",
+          property: "#1650B5",
+          deleted: "#BD1C38",
+          inserted: "#0D7563",
+          tag: "#A11E5E",
+          constant: "#9E4A06",
+          number: "#9E4A06",
+          string: "#0C6D59",
+          attrName: "#5B32BA",
+          builtin: "#0B687A",
+          operator: "#1856BE",
+          variable: "#162030",
+          attrValue: "#0C6D59",
+          keyword: "#1856BE",
+          function: "#1650B5",
+          className: "#964800",
+          regex: "#0B687A"
+        }
+      }
+    },
+    {
+      id: "09-qwen-qianwen",
+      thumbKey: "09-qwen-brocade",
       label: "Qwen \xB7 \u4E91\u9526\u5343\u95EE\u5A18",
       shortName: "Qwen \u4E91\u9526\u5343\u95EE\u5A18",
       tag: "5.5K \u8D85\u6E05",
@@ -17877,8 +17975,8 @@ var catalog_default = {
       }
     },
     {
-      id: "09-claude-literary",
-      thumbKey: "09-claude-atelier",
+      id: "10-claude-literary",
+      thumbKey: "10-claude-atelier",
       label: "Claude \xB7 \u6696\u674F\u4E66\u5377\u5A18",
       shortName: "Claude \u6696\u674F\u4E66\u5377\u5A18",
       tag: "5.5K \u8D85\u6E05",
@@ -17975,8 +18073,8 @@ var catalog_default = {
       }
     },
     {
-      id: "10-chatgpt-dragon",
-      thumbKey: "10-chatgpt-dragon",
+      id: "11-chatgpt-dragon",
+      thumbKey: "11-chatgpt-dragon",
       label: "ChatGPT \xB7 \u94F6\u9F99\u4E91\u68A6\u5A18",
       shortName: "ChatGPT \u94F6\u9F99\u5A18",
       tag: "5.5K \u8D85\u6E05",
@@ -18073,8 +18171,8 @@ var catalog_default = {
       }
     },
     {
-      id: "11-kimi-moonshot",
-      thumbKey: "11-kimi-moonlight",
+      id: "12-kimi-moonshot",
+      thumbKey: "12-kimi-moonlight",
       label: "Kimi \xB7 \u6708\u534E\u661F\u8F68\u5A18",
       shortName: "Kimi \u6708\u534E\u661F\u8F68\u5A18",
       tag: "5.5K \u8D85\u6E05",
@@ -18171,8 +18269,8 @@ var catalog_default = {
       }
     },
     {
-      id: "12-grok-horizon",
-      thumbKey: "12-grok-horizon",
+      id: "13-grok-horizon",
+      thumbKey: "13-grok-horizon",
       label: "Grok \xB7 \u661F\u6E0A\u6697\u91D1\u5A18",
       shortName: "Grok \u661F\u6E0A\u6697\u91D1\u5A18",
       tag: "5.5K \u8D85\u6E05",
@@ -18272,16 +18370,21 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.4.0";
+var PLUGIN_VERSION = "1.5.0";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
 var LEGACY_SERIES_MAP = {
-  "06-qwen-qianwen": "08-qwen-qianwen",
-  "07-claude-literary": "09-claude-literary",
-  "08-chatgpt-dragon": "10-chatgpt-dragon",
-  "09-kimi-moonshot": "11-kimi-moonshot",
-  "10-grok-horizon": "12-grok-horizon"
+  "06-qwen-qianwen": "09-qwen-qianwen",
+  "08-qwen-qianwen": "09-qwen-qianwen",
+  "07-claude-literary": "10-claude-literary",
+  "09-claude-literary": "10-claude-literary",
+  "08-chatgpt-dragon": "11-chatgpt-dragon",
+  "10-chatgpt-dragon": "11-chatgpt-dragon",
+  "09-kimi-moonshot": "12-kimi-moonshot",
+  "11-kimi-moonshot": "12-kimi-moonshot",
+  "10-grok-horizon": "13-grok-horizon",
+  "12-grok-horizon": "13-grok-horizon"
 };
 function resolveSelfDir() {
   if (typeof __dirname === "string" && __dirname.length > 0) return __dirname;
@@ -18437,7 +18540,7 @@ var TOOLS = [
   {
     name: "open_theme_switcher",
     title: "AI \u5A18\u4E3B\u9898\u5207\u6362",
-    description: "\u6253\u5F00\u300CAI \u5A18\u5168\u660E\u661F \xB7 \u4E00\u952E\u4E3B\u9898\u5207\u6362\u53F0\u300D\u53EF\u89C6\u5316\u9762\u677F\uFF08\u5E38\u9A7B\u4E8E\u5DE6\u4FA7\u4E3B\u5BFC\u822A\u680F\u4E0E\u53F3\u4FA7 + \u9762\u677F\uFF09\uFF0C\u4E00\u952E\u70ED\u5207 12 \u6B3E AI \u5A18 4K \u8D85\u5206\u4E3B\u9898\uFF08\u542B 4 \u6B3E Gemini \u732B\u5A18\u4E0E 3 \u6B3E DeepSeek \u84DD\u9CB8\u5A18\uFF09\u3001\u5207\u6362 0% \u65E0\u906E\u7F69\u539F\u753B\u76F4\u51FA\u6216\u62A4\u5B57\u5E95\u7EB1\u3001\u5F00\u5173\u6781\u5149\u98D8\u53D1\u52A8\u6001\u6548\u679C\u3002",
+    description: "\u6253\u5F00\u300CAI \u5A18\u5168\u660E\u661F \xB7 \u4E00\u952E\u4E3B\u9898\u5207\u6362\u53F0\u300D\u53EF\u89C6\u5316\u9762\u677F\uFF08\u5E38\u9A7B\u4E8E\u5DE6\u4FA7\u4E3B\u5BFC\u822A\u680F\u4E0E\u53F3\u4FA7 + \u9762\u677F\uFF09\uFF0C\u4E00\u952E\u70ED\u5207 13 \u6B3E AI \u5A18 4K \u8D85\u5206\u4E3B\u9898\uFF08\u542B 4 \u6B3E Gemini \u732B\u5A18\u4E0E 4 \u6B3E DeepSeek \u84DD\u9CB8\u5A18/\u5403\u5927\u7C73\u996D\uFF09\u3001\u5207\u6362 0% \u65E0\u906E\u7F69\u539F\u753B\u76F4\u51FA\u6216\u62A4\u5B57\u5E95\u7EB1\u3001\u5F00\u5173\u6781\u5149\u98D8\u53D1\u52A8\u6001\u6548\u679C\u3002",
     inputSchema: {
       type: "object",
       properties: {
@@ -18514,8 +18617,8 @@ var TOOLS = [
   },
   {
     name: "reset_all_presets",
-    title: "\u6062\u590D 24 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE",
-    description: "\u5C06 01-12 \u5171 24 \u5957\u6DF1\u6D45\u4E3B\u9898\u6062\u590D\u4E3A\u5404\u81EA\u72EC\u7ACB\u7684\u89D2\u8272\u7ACB\u7ED8\uFF0C\u4EC5\u4FDD\u7559\u300C\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD\u300D\u4F5C\u4E3A\u5355\u69FD\u5207\u6362\u3002",
+    title: "\u6062\u590D 26 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE",
+    description: "\u5C06 01-13 \u5171 26 \u5957\u6DF1\u6D45\u4E3B\u9898\u6062\u590D\u4E3A\u5404\u81EA\u72EC\u7ACB\u7684\u89D2\u8272\u7ACB\u7ED8\uFF0C\u4EC5\u4FDD\u7559\u300C\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD\u300D\u4F5C\u4E3A\u5355\u69FD\u5207\u6362\u3002",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     _meta: { ui: { visibility: ["app"] } }
   }
@@ -18529,7 +18632,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     {
       uri: APP_URI,
       name: "AI \u5A18\u4E3B\u9898\u5207\u6362\u53F0",
-      description: "12 \u5927 AI \u5A18\u4E3B\u9898\u4E00\u952E\u70ED\u5207\u4E0E\u539F\u753B\u6E05\u6670\u5EA6/\u6781\u5149\u52A8\u6001\u4E3B\u63A7\u9762\u677F",
+      description: "13 \u5927 AI \u5A18\u4E3B\u9898\u4E00\u952E\u70ED\u5207\u4E0E\u539F\u753B\u6E05\u6670\u5EA6/\u6781\u5149\u52A8\u6001\u4E3B\u63A7\u9762\u677F",
       mimeType: APP_MIME,
       _meta: {
         ui: { prefersBorder: false },
@@ -18631,10 +18734,10 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       st = saveState(st);
       applyStateToThemes(st);
       return {
-        content: [{ type: "text", text: "\u5DF2\u6062\u590D 24 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE" }],
+        content: [{ type: "text", text: "\u5DF2\u6062\u590D 26 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE" }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: "\u5DF2\u6062\u590D 24 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE"
+          toast: "\u5DF2\u6062\u590D 26 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE"
         }
       };
     }

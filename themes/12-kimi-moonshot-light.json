@@ -1,26 +1,26 @@
 {
-  "id": "08-qwen-qianwen-light",
-  "label": "Qwen · 云锦千问娘",
+  "id": "12-kimi-moonshot-light",
+  "label": "Kimi · 月华星轨娘",
   "mode": "light",
   "seeds": {
-    "background": "#F3F2F7",
-    "foreground": "#1D1E30",
-    "primary": "#4A43C4",
+    "background": "#F2F4F8",
+    "foreground": "#191F33",
+    "primary": "#364AC0",
     "primaryForeground": "#FFFFFF",
-    "codeForeground": "#9C2862",
-    "sidebar": "#F1F0F5F5",
+    "codeForeground": "#A12060",
+    "sidebar": "#F0F2F6F5",
     "card": "#FFFFFFEB",
     "homeGlow": "#6366F122",
-    "border": "#5A54B81F",
-    "cardBorder": "#5A54B830",
-    "link": "#1B52BF",
+    "border": "#4F58991F",
+    "cardBorder": "#4F589930",
+    "link": "#1954C4",
     "success": "#0D7563",
-    "warning": "#9C4E00",
-    "error": "#BD1C38",
-    "sidebarStrong": "#EAE8F0",
+    "warning": "#9E4E00",
+    "error": "#BF1D39",
+    "sidebarStrong": "#E7EBF2",
     "cardStrong": "#FFFFFF",
-    "borderStrong": "#4338CA45",
-    "cardBorderStrong": "#4338CA59"
+    "borderStrong": "#2F40A845",
+    "cardBorderStrong": "#2F40A859"
   },
   "syntax": {
     "comment": "#5E5C78",
@@ -44,12 +44,12 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/wallpapers/qwen_light_4k.webp",
+      "src": "assets/wallpapers/kimi_light_4k.webp",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/wallpapers/qwen_light_4k.webp",
+      "src": "assets/wallpapers/kimi_light_4k.webp",
       "rendering": "auto",
       "opacity": 1
     }
