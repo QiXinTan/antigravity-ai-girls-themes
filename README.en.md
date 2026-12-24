@@ -2,18 +2,21 @@
 
 [简体中文](./README.md) · [License: MITNC-1.0 (No-Claude)](./LICENSE) · [Attribution Notice](./NOTICE.md) · [Assets Inventory](./ASSETS.md)
 
-A **True 4K AI-Restored & 8K/5.4K Super-Resolved (`3840×2160` near-lossless `<= 4 MiB`) · 0%-Veil Raw Clarity Default · Seamless Left-Sidebar Eye-Care Continuity · Built-in 1-Click Sidebar Theme Switcher Suite** (`v1.3.0`) for **Google Antigravity**.  
-Includes **10 signature character series (22 paired Dark + Light themes)** plus a **zero-dependency built-in MCP App (`AI 娘主题切换`)** docked right in the **Left Sidebar** and **Side Pane `+` menu** for instant `< 100 ms` character hot-swapping, `0%` raw-clarity / reading-veil toggling, and Aurora Live controls.
+A **True 4K AI-Studio-Redrawn & 8K/6K/5.4K Super-Resolved (`3840×2160` near-lossless `<= 4 MiB`) · 0%-Veil Raw Clarity Default · Seamless Left-Sidebar Eye-Care Continuity · Built-in 1-Click Sidebar Theme Switcher Suite** (`v1.4.0`) for **Google Antigravity**.  
+Includes **12 signature character series (26 paired Dark + Light themes — 4 Gemini Catgirls, 3 DeepSeek Whale-Maids, plus Qwen, Claude, ChatGPT, Kimi, and Grok)** and a **zero-dependency minimalist MCP App (`AI 娘主题切换`)** docked in the **Left Sidebar** and **Side Pane `+` menu** with `640×400` Retina Dark & Light previews.
 
-![AI-Girls All-Stars 10-Series Showcase](./docs/themes-showcase.webp)
+![AI-Girls All-Stars 12-Series Showcase](./docs/themes-showcase.webp)
 
 ---
 
-## ⚡ Highlights in v1.3.0
+## ⚡ Highlights in v1.4.0
 
-- **AI Detail Restoration + 8K/5.4K Anime Super-Resolution (`< 4 MiB` Near-Lossless WebP)**: Reconstructs razor-sharp eyelashes, iris catchlights, hair strands, and clothing folds via Nano Banana reference-guided HD restoration + `Real-ESRGAN x4plus-anime` (`5376×3024` / `4608×8192`) supersampled to `3840×2160` (`cwebp -q 98..99 -sharp_yuv -m 6 -f 0`), with **`0%` overlay default** and zero distracting static/SVG shooting-star artifacts.
-- **Video-Super-Resolved `1472×828` Imperceptible-Loop Aurora Live**: Upgraded via `realesr-animevideov3` (`+73%` pixel density, `< 242 MiB` GPU cache, zero typing flicker, tranquil cosine-eased hair-breeze loop).
-- **1-Click Theme Switcher MCP App**: Open **AI 娘主题切换** directly from the Left Sidebar or Side Pane `+` menu to preview and hot-swap all 10 AI Girls, toggle **0% Raw 4K Clarity / Soft Reading Veil**, or switch **Aurora Lake** between Live Animation and 4K Static without hunting through Settings!
+- **Full AI-Studio Commercial Redraw of `Gemini 猫娘 · 星眸特写` (`02-gemini-closeup`)**: Rebuilt from scratch into crisp studio anime cel-and-airbrush linework (`5376×3024 -> 3840×2160` `Real-ESRGAN x4plus-anime`, `cwebp -q 99 -f 0`), eliminating legacy colored-pencil noise with halo-free `#F4F2F4` / `#15172B` seamless left-sidebar matching.
+- **2 New DeepSeek (`ds`) Whale-Maid Theme Pairs (3 DeepSeek Series Total under `CC BY-NC-SA 4.0`)**:
+  - `05 DeepSeek · 沧溟蓝鲸娘` (Classic long-skirt maid, `8K -> 4K`)
+  - `06 DeepSeek · 鲸语手账娘` (Braided short-skirt checklist-notebook & fountain-pen maid, `6144×11008 -> 3840×2160`)
+  - `07 DeepSeek · 星渊鲸歌` (AI-studio close-up cradling a glowing crystal whale, `5376×3024 -> 3840×2160`)
+- **Minimalist Symmetric `4×3` / `6×2` Switcher UI with `640×400` Retina Previews**: Instant `< 100 ms` theme switching, live Light/Dark thumbnail toggle, `0%` Raw Clarity / Soft Reading Veil selector, and Aurora Live toggle.
 
 ---
 

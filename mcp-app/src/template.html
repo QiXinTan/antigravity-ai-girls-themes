@@ -56,7 +56,7 @@
     }
 
     .wrap {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -191,14 +191,23 @@
       background: var(--bg-track);
     }
 
-    /* Symmetric Responsive Character Grid: 5x2 on full page, 3 cols medium, 2x5 in narrow side pane */
+    /* Symmetric Responsive Character Grid for 12 Cards: 6x2 ultrawide, 4x3 desktop, 3x4 medium, 2x6 narrow side pane */
     .grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
     }
 
-    @media (max-width: 960px) {
+    @media (min-width: 1440px) {
+      .wrap {
+        max-width: 1400px;
+      }
+      .grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 920px) {
       .grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }

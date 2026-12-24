@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.3.1" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.4.0" }, {});
 
 const uiState = {
   payload: null,
@@ -146,7 +146,7 @@ function render() {
           <span class="ctrl-caption">范围</span>
           <div class="seg" role="group" aria-label="切换范围">
             <button class="${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis} title="点击卡片即刻热切当前正在使用的任意本插件主题">全局热切</button>
-            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 20 套独立角色预设">仅快捷槽</button>
+            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 24 套独立角色预设">仅快捷槽</button>
           </div>
         </div>
 
@@ -158,7 +158,7 @@ function render() {
           </div>
         </div>
 
-        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-10 共 20 套主题恢复为各自独立的角色预设">重置预设</button>
+        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-12 共 24 套主题恢复为各自独立的角色预设">重置预设</button>
       </div>
     </div>
 

@@ -1,0 +1,57 @@
+{
+  "id": "07-deepseek-starwhale-light",
+  "label": "DeepSeek · 星渊鲸歌",
+  "mode": "light",
+  "seeds": {
+    "background": "#EEF3FA",
+    "foreground": "#151F33",
+    "primary": "#1E50C2",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#0B6978",
+    "sidebar": "#ECF1F8F5",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#2563EB22",
+    "border": "#2563EB1F",
+    "cardBorder": "#2563EB30",
+    "link": "#184EB8",
+    "success": "#0D7563",
+    "warning": "#9E4D00",
+    "error": "#BD1C38",
+    "sidebarStrong": "#E3EAF5",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#1E50C245",
+    "cardBorderStrong": "#1E50C259"
+  },
+  "syntax": {
+    "comment": "#515F7A",
+    "punctuation": "#3B4A66",
+    "property": "#184EB8",
+    "deleted": "#BD1C38",
+    "inserted": "#0D7563",
+    "tag": "#A11E5E",
+    "constant": "#9E4D00",
+    "number": "#9E4D00",
+    "string": "#0C6D59",
+    "attrName": "#5B32BA",
+    "builtin": "#0B6978",
+    "operator": "#1E50C2",
+    "variable": "#151F33",
+    "attrValue": "#0C6D59",
+    "keyword": "#1E50C2",
+    "function": "#184EB8",
+    "className": "#994A00",
+    "regex": "#0B6978"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/deepseek_starwhale_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/deepseek_starwhale_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

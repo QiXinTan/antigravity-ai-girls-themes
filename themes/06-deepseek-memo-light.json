@@ -1,0 +1,57 @@
+{
+  "id": "06-deepseek-memo-light",
+  "label": "DeepSeek · 鲸语手账娘",
+  "mode": "light",
+  "seeds": {
+    "background": "#EDF5F7",
+    "foreground": "#13222E",
+    "primary": "#0C637E",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#13529C",
+    "sidebar": "#EBF3F5F5",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#0891B222",
+    "border": "#0891B21F",
+    "cardBorder": "#0891B230",
+    "link": "#1252B3",
+    "success": "#0D7563",
+    "warning": "#9C4D00",
+    "error": "#BD1C38",
+    "sidebarStrong": "#E1EEF2",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#0C637E45",
+    "cardBorderStrong": "#0C637E59"
+  },
+  "syntax": {
+    "comment": "#4E6373",
+    "punctuation": "#374C5C",
+    "property": "#1252B3",
+    "deleted": "#BD1C38",
+    "inserted": "#0D7563",
+    "tag": "#A11E5E",
+    "constant": "#9C4D00",
+    "number": "#9C4D00",
+    "string": "#0C6D59",
+    "attrName": "#5932BA",
+    "builtin": "#0C637E",
+    "operator": "#1252B3",
+    "variable": "#13222E",
+    "attrValue": "#0C6D59",
+    "keyword": "#0C637E",
+    "function": "#1252B3",
+    "className": "#964900",
+    "regex": "#0A6B63"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/deepseek_memo_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/deepseek_memo_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

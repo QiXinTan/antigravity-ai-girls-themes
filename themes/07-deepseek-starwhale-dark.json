@@ -1,0 +1,57 @@
+{
+  "id": "07-deepseek-starwhale-dark",
+  "label": "DeepSeek · 星渊鲸歌",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0E172D",
+    "foreground": "#EEF3FC",
+    "primary": "#7EB6FF",
+    "primaryForeground": "#0A1224",
+    "codeForeground": "#76E8F5",
+    "sidebar": "#0D162BF2",
+    "card": "#162444E6",
+    "homeGlow": "#60A5FA40",
+    "border": "#60A5FA22",
+    "cardBorder": "#93C5FD38",
+    "link": "#85CEFF",
+    "success": "#6EE7C8",
+    "warning": "#FFD666",
+    "error": "#FF94A8",
+    "sidebarStrong": "#0B1224",
+    "cardStrong": "#1C2D54",
+    "borderStrong": "#93C5FD55",
+    "cardBorderStrong": "#BFDBFE6B"
+  },
+  "syntax": {
+    "comment": "#96ACD9",
+    "punctuation": "#C6D8FA",
+    "property": "#85CEFF",
+    "deleted": "#FF94A8",
+    "inserted": "#78F0CE",
+    "tag": "#FFA1CA",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#78F0CE",
+    "attrName": "#C2B8FF",
+    "builtin": "#76E8F5",
+    "operator": "#8EC8FF",
+    "variable": "#EEF3FC",
+    "attrValue": "#78F0CE",
+    "keyword": "#A8C5FF",
+    "function": "#7EB6FF",
+    "className": "#FFE082",
+    "regex": "#76E8F5"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/deepseek_starwhale_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/deepseek_starwhale_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}
