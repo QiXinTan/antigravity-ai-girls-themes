@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换台", version: "1.3.0" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.3.1" }, {});
 
 const uiState = {
   payload: null,
@@ -13,6 +13,7 @@ const uiState = {
   toast: null,
   toastTimer: null,
   hostTheme: "dark",
+  previewMode: null, // null = follow hostTheme; "light" | "dark" = user override
 };
 
 function esc(s) {
@@ -30,12 +31,12 @@ function showToast(msg) {
   uiState.toastTimer = setTimeout(() => {
     uiState.toast = null;
     render();
-  }, 2600);
+  }, 2400);
 }
 
 function ingest(data) {
   if (!data || data.ok === false) {
-    if (data?.error) showToast(`⚠️ ${data.error}`);
+    if (data?.error) showToast(data.error);
     render();
     return;
   }
@@ -52,11 +53,16 @@ async function callTool(name, args = {}) {
     const res = await app.callServerTool({ name, arguments: args });
     ingest(res?.structuredContent);
   } catch (err) {
-    showToast(`⚠️ 调用失败：${err?.message || err}`);
+    showToast(`调用失败：${err?.message || err}`);
   } finally {
     uiState.busy = false;
     render();
   }
+}
+
+function resolvePreviewSrc(thumbKey, mode) {
+  const bucket = PREVIEWS?.[mode] || PREVIEWS?.dark || PREVIEWS || {};
+  return bucket[thumbKey] || PREVIEWS?.dark?.[thumbKey] || PREVIEWS?.[thumbKey] || "";
 }
 
 function render() {
@@ -64,30 +70,44 @@ function render() {
   if (!root) return;
   const p = uiState.payload;
   if (!p) {
-    root.innerHTML = `<div class="hero"><h1>✨ 正在连接 AI 娘主题切换台…</h1><p class="sub">正在读取 10 大角色系列与清晰度配置</p></div>`;
+    root.innerHTML = `
+      <div class="topbar">
+        <div class="brand">
+          <h1>AI 娘主题</h1>
+          <span class="current-status">正在连接切换服务…</span>
+        </div>
+      </div>`;
     return;
   }
 
   const st = p.state;
   const active = p.series.find((s) => s.id === st.activeSeriesId) || p.series[0];
   const dis = uiState.busy ? "disabled" : "";
+  const effPreview = uiState.previewMode || uiState.hostTheme || "dark";
 
   const cardsHtml = p.series
     .map((s) => {
       const isSel = s.id === st.activeSeriesId;
-      const img = PREVIEWS[s.thumbKey] || "";
+      const img = resolvePreviewSrc(s.thumbKey, effPreview);
+      const bgSw = effPreview === "light" ? s.lightBg : s.darkBg;
+      const acSw = effPreview === "light" ? s.lightAccent : s.darkAccent;
       return `
       <button class="card ${isSel ? "selected" : ""}" data-series="${esc(s.id)}" ${dis}>
-        <img class="thumb" src="${img}" alt="${esc(s.shortName)}" />
-        <span class="tag-chip">${esc(s.tag)}</span>
-        ${isSel ? `<span class="active-chip">当前使用</span>` : ""}
+        <div class="thumb-wrap">
+          <img class="thumb" src="${img}" alt="${esc(s.shortName)}" decoding="async" />
+          ${s.hasLive ? `<span class="live-pill">LIVE</span>` : ""}
+          ${
+            isSel
+              ? `<span class="active-pill"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.2 5 8.7 9.5 3.5"/></svg>当前</span>`
+              : ""
+          }
+        </div>
         <div class="card-body">
           <div class="card-title">
-            <span>${esc(s.shortName)}</span>
+            <span class="card-name">${esc(s.shortName)}</span>
             <span class="swatches">
-              <span class="sw" style="background:${esc(s.darkBg)}" title="深色底色"></span>
-              <span class="sw" style="background:${esc(s.darkAccent)}" title="重点色"></span>
-              <span class="sw" style="background:${esc(s.lightBg)}" title="浅色护眼底色"></span>
+              <span class="sw" style="background:${esc(bgSw)}" title="背景主色"></span>
+              <span class="sw" style="background:${esc(acSw)}" title="强调重点色"></span>
             </span>
           </div>
           <div class="card-desc">${esc(s.subtitle)}</div>
@@ -97,51 +117,56 @@ function render() {
     .join("");
 
   root.innerHTML = `
-    <div class="hero">
-      <div class="hero-top">
-        <div class="title-row">
-          <h1>✨ AI 娘全明星 · 一键主题切换台</h1>
-          <span class="badge">v${esc(p.pluginVersion)} · 10 角色 4K</span>
-        </div>
-        <button class="pill" data-action="reset" ${dis} title="恢复 10 系列 20 套各自独立的预设">↺ 恢复 20 套独立预设</button>
-      </div>
-      <p class="sub">
-        当前激活：<strong>${esc(active.label)}</strong> · 点击下方任意角色卡片即可<strong>免进设置实时换肤</strong>（左侧边栏与对话右上角 <code>+</code> 均可随时呼出本面板）。
-      </p>
-    </div>
-
-    <div class="ctrl-bar">
-      <div class="ctrl-row">
-        <span class="ctrl-label">🔍 画面清晰度</span>
-        <div class="seg">
-          <button class="pill ${st.clarityTier === "pure" ? "active" : ""}" data-tier="pure" ${dis}>💎 原画直出 (0% 遮罩·默认最清晰)</button>
-          <button class="pill ${st.clarityTier === "veil" ? "active" : ""}" data-tier="veil" ${dis}>✨ 轻柔护字纱</button>
-          <button class="pill ${st.clarityTier === "read" ? "active" : ""}" data-tier="read" ${dis}>📖 强效阅读纱</button>
-        </div>
+    <div class="topbar">
+      <div class="brand">
+        <h1>AI 娘主题</h1>
+        <span class="ver">v${esc(p.pluginVersion)}</span>
+        <span class="current-status">当前：<strong>${esc(active.label)}</strong></span>
       </div>
 
-      <div class="ctrl-row">
-        <span class="ctrl-label">🌊 极光动图</span>
-        <div class="seg">
-          <button class="pill ${st.auroraLive ? "active" : ""}" data-toggle="auroraLive" ${dis}>
-            ${st.auroraLive ? "🌊 极光星湖：丝滑飘发 Live (高清超分)" : "🖼️ 极光星湖：4K 原画静态"}
-          </button>
+      <div class="controls">
+        <div class="ctrl-group">
+          <span class="ctrl-caption">遮罩</span>
+          <div class="seg" role="group" aria-label="画面遮罩">
+            <button class="${st.clarityTier === "pure" ? "active" : ""}" data-tier="pure" ${dis} title="0% 遮罩原画直出（最高锐度）">原画 0%</button>
+            <button class="${st.clarityTier === "veil" ? "active" : ""}" data-tier="veil" ${dis} title="仅左侧文字区叠加轻柔护字衬底">柔纱</button>
+            <button class="${st.clarityTier === "read" ? "active" : ""}" data-tier="read" ${dis} title="长文本阅读增强衬底">阅读</button>
+          </div>
         </div>
-      </div>
 
-      <div class="ctrl-row">
-        <span class="ctrl-label">⚡ 切换模式</span>
-        <div class="seg">
-          <button class="pill ${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis}>⚡ 全局即时热切（当前任意本插件主题秒生效）</button>
-          <button class="pill ${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis}>📌 仅更新「${esc(p.quickSlotLabel)}」</button>
+        <div class="ctrl-group">
+          <span class="ctrl-caption">极光</span>
+          <div class="seg" role="group" aria-label="极光星湖模式">
+            <button class="${st.auroraLive ? "active" : ""}" data-aurora="true" ${dis} title="极光星湖使用 20fps 视频超分动态壁纸">动态</button>
+            <button class="${!st.auroraLive ? "active" : ""}" data-aurora="false" ${dis} title="极光星湖使用 4K 静态原画壁纸">静态</button>
+          </div>
         </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-caption">范围</span>
+          <div class="seg" role="group" aria-label="切换范围">
+            <button class="${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis} title="点击卡片即刻热切当前正在使用的任意本插件主题">全局热切</button>
+            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 20 套独立角色预设">仅快捷槽</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-caption">预览</span>
+          <div class="seg" role="group" aria-label="预览明暗">
+            <button class="${effPreview === "light" ? "active" : ""}" data-preview="light">浅色</button>
+            <button class="${effPreview === "dark" ? "active" : ""}" data-preview="dark">深色</button>
+          </div>
+        </div>
+
+        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-10 共 20 套主题恢复为各自独立的角色预设">重置预设</button>
       </div>
     </div>
 
     <div class="grid">${cardsHtml}</div>
 
-    <div class="tip">
-      💡 <strong>使用与超清小贴士：</strong>① 若当前仍处于系统内置 <em>Default</em> 主题，首次请先在 <strong>Settings &gt; Appearance &gt; Preset</strong> 中选用任一本插件主题（推荐「<strong>${esc(p.quickSlotLabel)}</strong>」），此后在本面板点击任意角色卡片即可零延迟实时换肤。② 若在 <strong>Settings &gt; Appearance &gt; Contrast</strong> 开启了 <em>Strong（高对比度）</em>，AGY 会强制叠加 55% 纯色雾幕，建议保持默认对比度以获得原画级锐度。
+    <div class="footer-note">
+      <span>点击任意卡片即时换肤。若当前为系统默认主题，首次请先在 Settings → Appearance → Preset 选用任一本插件主题。</span>
+      <span>建议保持默认 Contrast（关闭 Strong 高对比雾幕）以展现最佳 4K 锐度。</span>
     </div>
 
     ${uiState.toast ? `<div class="toast">${esc(uiState.toast)}</div>` : ""}
@@ -155,21 +180,35 @@ function render() {
 
   root.querySelectorAll("[data-tier]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      callTool("update_clarity_fx", { clarityTier: btn.getAttribute("data-tier") });
+      const nextTier = btn.getAttribute("data-tier");
+      if (nextTier !== st.clarityTier) {
+        callTool("update_clarity_fx", { clarityTier: nextTier });
+      }
     });
   });
 
-  root.querySelectorAll("[data-toggle]").forEach((btn) => {
+  root.querySelectorAll("[data-aurora]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const k = btn.getAttribute("data-toggle");
-      callTool("update_clarity_fx", { [k]: !st[k] });
+      const val = btn.getAttribute("data-aurora") === "true";
+      if (val !== st.auroraLive) {
+        callTool("update_clarity_fx", { auroraLive: val });
+      }
     });
   });
 
   root.querySelectorAll("[data-sync]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const val = btn.getAttribute("data-sync") === "true";
-      callTool("update_clarity_fx", { syncAllActive: val });
+      if (val !== st.syncAllActive) {
+        callTool("update_clarity_fx", { syncAllActive: val });
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-preview]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      uiState.previewMode = btn.getAttribute("data-preview");
+      render();
     });
   });
 
@@ -186,6 +225,7 @@ app.onhostcontextchanged = (ctx) => {
     uiState.hostTheme = ctx.theme;
     document.documentElement.setAttribute("data-theme", ctx.theme);
     applyDocumentTheme(ctx.theme);
+    if (!uiState.previewMode) render();
   }
   if (ctx?.styles?.variables) {
     applyHostStyleVariables(ctx.styles.variables);
@@ -212,7 +252,7 @@ render();
   } catch (err) {
     const root = document.getElementById("app");
     if (root) {
-      root.innerHTML = `<div class="hero"><h1>⚠️ 主题切换台连接异常</h1><p class="sub">${esc(err?.message || String(err))}</p></div>`;
+      root.innerHTML = `<div class="topbar"><div class="brand"><h1>主题切换连接异常</h1><span class="current-status">${esc(err?.message || String(err))}</span></div></div>`;
     }
   }
 })();

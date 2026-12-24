@@ -18076,7 +18076,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.3.0";
+var PLUGIN_VERSION = "1.3.1";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18397,7 +18397,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [{ type: "text", text: `\u5DF2\u4E00\u952E\u5207\u6362\u81F3 ${chosen.label}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: st.syncAllActive ? `\u26A1 \u5DF2\u5B9E\u65F6\u70ED\u5207\u4E3A\u300C${chosen.shortName}\u300D\uFF08\u5F53\u524D\u754C\u9762\u5DF2\u5373\u65F6\u751F\u6548\uFF09` : `\u2728 \u5DF2\u66F4\u65B0\u5FEB\u6377\u69FD\u4E3A\u300C${chosen.shortName}\u300D\uFF08\u8BF7\u786E\u4FDD\u5F53\u524D\u4E3B\u9898\u9009\u5728\u300C${QUICK_SLOT_LABEL}\u300D\uFF09`
+          toast: st.syncAllActive ? `\u5DF2\u5207\u6362\u81F3\u300C${chosen.shortName}\u300D` : `\u5DF2\u66F4\u65B0\u5FEB\u6377\u69FD\u4E3A\u300C${chosen.shortName}\u300D`
         }
       };
     }
@@ -18413,12 +18413,12 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       }
       st = saveState(st);
       applyStateToThemes(st);
-      const tierLabel = st.clarityTier === "pure" ? "\u539F\u753B\u76F4\u51FA (0% \u906E\u7F69)" : st.clarityTier === "veil" ? "\u8F7B\u67D4\u62A4\u5B57\u7EB1" : "\u5F3A\u6548\u9605\u8BFB\u7EB1";
+      const tierLabel = st.clarityTier === "pure" ? "\u539F\u753B 0%" : st.clarityTier === "veil" ? "\u67D4\u7EB1\u886C\u5E95" : "\u9605\u8BFB\u589E\u5F3A";
       return {
         content: [{ type: "text", text: `\u5DF2\u66F4\u65B0\u6E05\u6670\u5EA6\u4E0E\u52A8\u6548\uFF1A${tierLabel}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel} \xB7 \u6781\u5149${st.auroraLive ? "\u4E1D\u6ED1\u52A8\u6001" : "4K\u9759\u6001"}`
+          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel} \xB7 \u6781\u5149${st.auroraLive ? "\u52A8\u6001" : "\u9759\u6001"}`
         }
       };
     }
@@ -18430,7 +18430,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [{ type: "text", text: "\u5DF2\u6062\u590D 20 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE" }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: "\u21BA \u5DF2\u6062\u590D 10 \u7CFB\u5217 20 \u5957\u72EC\u7ACB\u9884\u8BBE\uFF01\u300C\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD\u300D\u4ECD\u53EF\u5355\u69FD\u79D2\u5207\u3002"
+          toast: "\u5DF2\u6062\u590D 20 \u5957\u72EC\u7ACB\u89D2\u8272\u9884\u8BBE"
         }
       };
     }

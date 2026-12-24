@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.3.0";
+const PLUGIN_VERSION = "1.3.1";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -365,8 +365,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         structuredContent: {
           ...buildClientPayload(st),
           toast: st.syncAllActive
-            ? `⚡ 已实时热切为「${chosen.shortName}」（当前界面已即时生效）`
-            : `✨ 已更新快捷槽为「${chosen.shortName}」（请确保当前主题选在「${QUICK_SLOT_LABEL}」）`,
+            ? `已切换至「${chosen.shortName}」`
+            : `已更新快捷槽为「${chosen.shortName}」`,
         },
       };
     }
@@ -385,15 +385,15 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       applyStateToThemes(st);
       const tierLabel =
         st.clarityTier === "pure"
-          ? "原画直出 (0% 遮罩)"
+          ? "原画 0%"
           : st.clarityTier === "veil"
-            ? "轻柔护字纱"
-            : "强效阅读纱";
+            ? "柔纱衬底"
+            : "阅读增强";
       return {
         content: [{ type: "text", text: `已更新清晰度与动效：${tierLabel}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `已应用：${tierLabel} · 极光${st.auroraLive ? "丝滑动态" : "4K静态"}`,
+          toast: `已应用：${tierLabel} · 极光${st.auroraLive ? "动态" : "静态"}`,
         },
       };
     }
@@ -406,7 +406,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [{ type: "text", text: "已恢复 20 套独立角色预设" }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: "↺ 已恢复 10 系列 20 套独立预设！「✨ AI 娘 · 快捷切换槽」仍可单槽秒切。",
+          toast: "已恢复 20 套独立角色预设",
         },
       };
     }
