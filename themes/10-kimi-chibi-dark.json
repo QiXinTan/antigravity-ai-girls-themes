@@ -1,6 +1,6 @@
 {
-  "id": "12-kimi-moonshot-dark",
-  "label": "Kimi · 月华星轨娘",
+  "id": "10-kimi-chibi-dark",
+  "label": "Kimi · Q版月华团",
   "mode": "dark",
   "seeds": {
     "background": "#14192B",
@@ -44,12 +44,12 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/wallpapers/kimi_dark_4k.webp",
+      "src": "assets/wallpapers/kimi_chibi_dark_4k.webp",
       "rendering": "auto",
       "opacity": 1
     },
     "chat": {
-      "src": "assets/wallpapers/kimi_dark_4k.webp",
+      "src": "assets/wallpapers/kimi_chibi_dark_4k.webp",
       "rendering": "auto",
       "opacity": 1
     }

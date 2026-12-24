@@ -96,7 +96,8 @@
           "className": "#A65000",
           "regex": "#0D6B82"
         }
-      }
+      },
+      "isChibi": false
     },
     {
       "id": "02-gemini-closeup",
@@ -194,7 +195,8 @@
           "className": "#A65000",
           "regex": "#0D6B82"
         }
-      }
+      },
+      "isChibi": false
     },
     {
       "id": "03-gemini-aurora-live",
@@ -294,15 +296,16 @@
           "className": "#8F4600",
           "regex": "#0A6178"
         }
-      }
+      },
+      "isChibi": false
     },
     {
       "id": "04-gemini-wink-live",
       "thumbKey": "04-gemini-wink",
-      "label": "Gemini 猫娘 · 星语半身",
-      "shortName": "Gemini 星语半身",
-      "tag": "4K 极简护眼",
-      "subtitle": "清爽半身立绘 · 暖珍珠无缝侧栏",
+      "label": "Gemini 猫娘 · Q版星语",
+      "shortName": "Gemini Q版猫猫",
+      "tag": "4K Q版萌团",
+      "subtitle": "Q版大头异色瞳猫猫 · 暖珍珠无缝栏",
       "family": "gemini",
       "hasLive": false,
       "dark": {
@@ -392,7 +395,8 @@
           "className": "#A65000",
           "regex": "#0D6B82"
         }
-      }
+      },
+      "isChibi": true
     },
     {
       "id": "05-deepseek-whale",
@@ -490,7 +494,8 @@
           "className": "#994A00",
           "regex": "#0A6B63"
         }
-      }
+      },
+      "isChibi": false
     },
     {
       "id": "06-deepseek-memo",
@@ -588,7 +593,8 @@
           "className": "#964900",
           "regex": "#0A6B63"
         }
-      }
+      },
+      "isChibi": false
     },
     {
       "id": "07-deepseek-starwhale",
@@ -686,15 +692,16 @@
           "className": "#994A00",
           "regex": "#0B6978"
         }
-      }
+      },
+      "isChibi": false
     },
     {
       "id": "08-deepseek-rice",
       "thumbKey": "08-deepseek-rice",
-      "label": "DeepSeek · 干饭大肥鱼",
-      "shortName": "DeepSeek 吃大米饭",
-      "tag": "4K 画师重绘",
-      "subtitle": "捧大碗热气大白米饭 · 暖瓷海盐无缝栏",
+      "label": "DeepSeek · Q版干饭鱼",
+      "shortName": "DeepSeek Q版吃大白饭",
+      "tag": "4K Q版萌团",
+      "subtitle": "Q版大头狂炫大白米饭 · 暖瓷无缝栏",
       "family": "deepseek",
       "hasLive": false,
       "dark": {
@@ -784,11 +791,210 @@
           "className": "#964800",
           "regex": "#0B687A"
         }
-      }
+      },
+      "isChibi": true
     },
     {
-      "id": "09-qwen-qianwen",
-      "thumbKey": "09-qwen-brocade",
+      "id": "09-qwen-chibi",
+      "thumbKey": "09-qwen-chibi",
+      "label": "Qwen · Q版千问团",
+      "shortName": "Qwen Q版千问团",
+      "tag": "4K Q版萌团",
+      "subtitle": "Q版大头云锦执扇团子 · 素绢无缝栏",
+      "family": "qwen",
+      "hasLive": false,
+      "dark": {
+        "home": "assets/wallpapers/qwen_chibi_dark_4k.webp",
+        "chat": "assets/wallpapers/qwen_chibi_dark_4k.webp",
+        "seeds": {
+          "background": "#171938",
+          "foreground": "#F2F3FC",
+          "primary": "#A5AEFF",
+          "primaryForeground": "#11132B",
+          "codeForeground": "#FFD478",
+          "sidebar": "#161835F2",
+          "card": "#20234AE6",
+          "homeGlow": "#818CF842",
+          "border": "#818CF824",
+          "cardBorder": "#A5B4FC38",
+          "link": "#7CCBFF",
+          "success": "#72E8C8",
+          "warning": "#FFD666",
+          "error": "#FF96AA",
+          "sidebarStrong": "#131530",
+          "cardStrong": "#272A57",
+          "borderStrong": "#A5B4FC55",
+          "cardBorderStrong": "#C7D2FE6B"
+        },
+        "syntax": {
+          "comment": "#9CA5DA",
+          "punctuation": "#CBD2FA",
+          "property": "#85CBFF",
+          "deleted": "#FF96AA",
+          "inserted": "#7CF0CE",
+          "tag": "#FFA3CB",
+          "constant": "#FFD66B",
+          "number": "#FFD66B",
+          "string": "#7CF0CE",
+          "attrName": "#D6B8FF",
+          "builtin": "#72E4F8",
+          "operator": "#94C8FF",
+          "variable": "#F2F3FC",
+          "attrValue": "#7CF0CE",
+          "keyword": "#C8B2FF",
+          "function": "#85CBFF",
+          "className": "#FFE082",
+          "regex": "#72E4F8"
+        }
+      },
+      "light": {
+        "home": "assets/wallpapers/qwen_chibi_light_4k.webp",
+        "chat": "assets/wallpapers/qwen_chibi_light_4k.webp",
+        "seeds": {
+          "background": "#F3F2F7",
+          "foreground": "#1D1E30",
+          "primary": "#4A43C4",
+          "primaryForeground": "#FFFFFF",
+          "codeForeground": "#9C2862",
+          "sidebar": "#F1F0F5F5",
+          "card": "#FFFFFFEB",
+          "homeGlow": "#6366F122",
+          "border": "#5A54B81F",
+          "cardBorder": "#5A54B830",
+          "link": "#1B52BF",
+          "success": "#0D7563",
+          "warning": "#9C4E00",
+          "error": "#BD1C38",
+          "sidebarStrong": "#EAE8F0",
+          "cardStrong": "#FFFFFF",
+          "borderStrong": "#4338CA45",
+          "cardBorderStrong": "#4338CA59"
+        },
+        "syntax": {
+          "comment": "#5E5C78",
+          "punctuation": "#44425E",
+          "property": "#1A54C8",
+          "deleted": "#C41E3A",
+          "inserted": "#0E7A68",
+          "tag": "#AD2167",
+          "constant": "#A85200",
+          "number": "#A85200",
+          "string": "#11725C",
+          "attrName": "#6634BD",
+          "builtin": "#0D6B82",
+          "operator": "#1D58D8",
+          "variable": "#201F2E",
+          "attrValue": "#11725C",
+          "keyword": "#6634BD",
+          "function": "#1A54C8",
+          "className": "#A65000",
+          "regex": "#0D6B82"
+        }
+      },
+      "isChibi": true
+    },
+    {
+      "id": "10-kimi-chibi",
+      "thumbKey": "10-kimi-chibi",
+      "label": "Kimi · Q版月华团",
+      "shortName": "Kimi Q版月华团",
+      "tag": "4K Q版萌团",
+      "subtitle": "Q版大头抱月星轨团子 · 月光无缝栏",
+      "family": "kimi",
+      "hasLive": false,
+      "dark": {
+        "home": "assets/wallpapers/kimi_chibi_dark_4k.webp",
+        "chat": "assets/wallpapers/kimi_chibi_dark_4k.webp",
+        "seeds": {
+          "background": "#14192B",
+          "foreground": "#EFF2FA",
+          "primary": "#A6B8FF",
+          "primaryForeground": "#101526",
+          "codeForeground": "#FFA6CE",
+          "sidebar": "#131829F2",
+          "card": "#1D243EE6",
+          "homeGlow": "#818CF842",
+          "border": "#818CF822",
+          "cardBorder": "#BAC8FF38",
+          "link": "#7CD2FF",
+          "success": "#72E8C8",
+          "warning": "#FFD666",
+          "error": "#FF96AA",
+          "sidebarStrong": "#101524",
+          "cardStrong": "#242D4D",
+          "borderStrong": "#BAC8FF55",
+          "cardBorderStrong": "#DBE4FF6B"
+        },
+        "syntax": {
+          "comment": "#9AA3D6",
+          "punctuation": "#C9D2F8",
+          "property": "#82C8FF",
+          "deleted": "#FF94A8",
+          "inserted": "#80E8C8",
+          "tag": "#FF9EC7",
+          "constant": "#FFD66B",
+          "number": "#FFD66B",
+          "string": "#80E8C8",
+          "attrName": "#D4B2FF",
+          "builtin": "#72E4F8",
+          "operator": "#8AD4FF",
+          "variable": "#F0F2FC",
+          "attrValue": "#80E8C8",
+          "keyword": "#D4B2FF",
+          "function": "#82C8FF",
+          "className": "#FFE082",
+          "regex": "#72E4F8"
+        }
+      },
+      "light": {
+        "home": "assets/wallpapers/kimi_chibi_light_4k.webp",
+        "chat": "assets/wallpapers/kimi_chibi_light_4k.webp",
+        "seeds": {
+          "background": "#F2F4F8",
+          "foreground": "#191F33",
+          "primary": "#364AC0",
+          "primaryForeground": "#FFFFFF",
+          "codeForeground": "#A12060",
+          "sidebar": "#F0F2F6F5",
+          "card": "#FFFFFFEB",
+          "homeGlow": "#6366F122",
+          "border": "#4F58991F",
+          "cardBorder": "#4F589930",
+          "link": "#1954C4",
+          "success": "#0D7563",
+          "warning": "#9E4E00",
+          "error": "#BF1D39",
+          "sidebarStrong": "#E7EBF2",
+          "cardStrong": "#FFFFFF",
+          "borderStrong": "#2F40A845",
+          "cardBorderStrong": "#2F40A859"
+        },
+        "syntax": {
+          "comment": "#5E5C78",
+          "punctuation": "#44425E",
+          "property": "#1A54C8",
+          "deleted": "#C41E3A",
+          "inserted": "#0E7A68",
+          "tag": "#AD2167",
+          "constant": "#A85200",
+          "number": "#A85200",
+          "string": "#11725C",
+          "attrName": "#6634BD",
+          "builtin": "#0D6B82",
+          "operator": "#1D58D8",
+          "variable": "#201F2E",
+          "attrValue": "#11725C",
+          "keyword": "#6634BD",
+          "function": "#1A54C8",
+          "className": "#A65000",
+          "regex": "#0D6B82"
+        }
+      },
+      "isChibi": true
+    },
+    {
+      "id": "11-qwen-qianwen",
+      "thumbKey": "11-qwen-brocade",
       "label": "Qwen · 云锦千问娘",
       "shortName": "Qwen 云锦千问娘",
       "tag": "5.5K 超清",
@@ -882,11 +1088,12 @@
           "className": "#A65000",
           "regex": "#0D6B82"
         }
-      }
+      },
+      "isChibi": false
     },
     {
-      "id": "10-claude-literary",
-      "thumbKey": "10-claude-atelier",
+      "id": "12-claude-literary",
+      "thumbKey": "12-claude-atelier",
       "label": "Claude · 暖杏书卷娘",
       "shortName": "Claude 暖杏书卷娘",
       "tag": "5.5K 超清",
@@ -980,11 +1187,12 @@
           "className": "#944A00",
           "regex": "#127356"
         }
-      }
+      },
+      "isChibi": false
     },
     {
-      "id": "11-chatgpt-dragon",
-      "thumbKey": "11-chatgpt-dragon",
+      "id": "13-chatgpt-dragon",
+      "thumbKey": "13-chatgpt-dragon",
       "label": "ChatGPT · 银龙云梦娘",
       "shortName": "ChatGPT 银龙娘",
       "tag": "5.5K 超清",
@@ -1078,11 +1286,12 @@
           "className": "#994A00",
           "regex": "#0C657A"
         }
-      }
+      },
+      "isChibi": false
     },
     {
-      "id": "12-kimi-moonshot",
-      "thumbKey": "12-kimi-moonlight",
+      "id": "14-kimi-moonshot",
+      "thumbKey": "14-kimi-moonlight",
       "label": "Kimi · 月华星轨娘",
       "shortName": "Kimi 月华星轨娘",
       "tag": "5.5K 超清",
@@ -1176,11 +1385,12 @@
           "className": "#A65000",
           "regex": "#0D6B82"
         }
-      }
+      },
+      "isChibi": false
     },
     {
-      "id": "13-grok-horizon",
-      "thumbKey": "13-grok-horizon",
+      "id": "15-grok-horizon",
+      "thumbKey": "15-grok-horizon",
       "label": "Grok · 星渊暗金娘",
       "shortName": "Grok 星渊暗金娘",
       "tag": "5.5K 超清",
@@ -1274,7 +1484,8 @@
           "className": "#8C5000",
           "regex": "#0D7563"
         }
-      }
+      },
+      "isChibi": false
     }
   ]
 }

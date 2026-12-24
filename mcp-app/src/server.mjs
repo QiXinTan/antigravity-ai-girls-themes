@@ -12,21 +12,26 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.5.0";
+const PLUGIN_VERSION = "1.6.0";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
 const LEGACY_SERIES_MAP = {
-  "06-qwen-qianwen": "09-qwen-qianwen",
-  "08-qwen-qianwen": "09-qwen-qianwen",
-  "07-claude-literary": "10-claude-literary",
-  "09-claude-literary": "10-claude-literary",
-  "08-chatgpt-dragon": "11-chatgpt-dragon",
-  "10-chatgpt-dragon": "11-chatgpt-dragon",
-  "09-kimi-moonshot": "12-kimi-moonshot",
-  "11-kimi-moonshot": "12-kimi-moonshot",
-  "10-grok-horizon": "13-grok-horizon",
-  "12-grok-horizon": "13-grok-horizon",
+  "06-qwen-qianwen": "11-qwen-qianwen",
+  "08-qwen-qianwen": "11-qwen-qianwen",
+  "09-qwen-qianwen": "11-qwen-qianwen",
+  "07-claude-literary": "12-claude-literary",
+  "09-claude-literary": "12-claude-literary",
+  "10-claude-literary": "12-claude-literary",
+  "08-chatgpt-dragon": "13-chatgpt-dragon",
+  "10-chatgpt-dragon": "13-chatgpt-dragon",
+  "11-chatgpt-dragon": "13-chatgpt-dragon",
+  "09-kimi-moonshot": "14-kimi-moonshot",
+  "11-kimi-moonshot": "14-kimi-moonshot",
+  "12-kimi-moonshot": "14-kimi-moonshot",
+  "10-grok-horizon": "15-grok-horizon",
+  "12-grok-horizon": "15-grok-horizon",
+  "13-grok-horizon": "15-grok-horizon",
 };
 
 function resolveSelfDir() {
@@ -182,6 +187,7 @@ function buildClientPayload(state) {
       tag: s.tag,
       subtitle: s.subtitle,
       family: s.family,
+      isChibi: Boolean(s.isChibi),
       hasLive: Boolean(s.hasLive),
       darkAccent: s.dark.seeds.primary,
       darkBg: s.dark.seeds.background,
@@ -204,7 +210,7 @@ const TOOLS = [
     name: "open_theme_switcher",
     title: "AI 娘主题切换",
     description:
-      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（常驻于左侧主导航栏与右侧 + 面板），一键热切 13 款 AI 娘 4K 超分主题（含 4 款 Gemini 猫娘与 4 款 DeepSeek 蓝鲸娘/吃大米饭）、切换 0% 无遮罩原画直出或护字底纱、开关极光飘发动态效果。",
+      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（常驻于左侧主导航栏与右侧 + 面板），一键热切 15 款 AI 娘 4K 超分主题（含 Q版萌团专区：Gemini Q版猫猫 / DeepSeek Q版吃大白饭 / Qwen Q版千问团 / Kimi Q版月华团）、切换 0% 无遮罩原画直出或护字底纱、开关极光飘发动态效果。",
     inputSchema: {
       type: "object",
       properties: {
@@ -281,8 +287,8 @@ const TOOLS = [
   },
   {
     name: "reset_all_presets",
-    title: "恢复 26 套独立角色预设",
-    description: "将 01-13 共 26 套深浅主题恢复为各自独立的角色立绘，仅保留「✨ AI 娘 · 快捷切换槽」作为单槽切换。",
+    title: "恢复 30 套独立角色预设",
+    description: "将 01-15 共 30 套深浅主题恢复为各自独立的角色立绘，仅保留「✨ AI 娘 · 快捷切换槽」作为单槽切换。",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     _meta: { ui: { visibility: ["app"] } },
   },
@@ -298,7 +304,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     {
       uri: APP_URI,
       name: "AI 娘主题切换台",
-      description: "13 大 AI 娘主题一键热切与原画清晰度/极光动态主控面板",
+      description: "15 大 AI 娘主题（含 4 款 Q 版萌团）一键热切与原画清晰度/极光动态主控面板",
       mimeType: APP_MIME,
       _meta: {
         ui: { prefersBorder: false },
@@ -416,10 +422,10 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       st = saveState(st);
       applyStateToThemes(st);
       return {
-        content: [{ type: "text", text: "已恢复 26 套独立角色预设" }],
+        content: [{ type: "text", text: "已恢复 30 套独立角色预设" }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: "已恢复 26 套独立角色预设",
+          toast: "已恢复 30 套独立角色预设",
         },
       };
     }

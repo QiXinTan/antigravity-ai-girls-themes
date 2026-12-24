@@ -1,0 +1,57 @@
+{
+  "id": "14-kimi-moonshot-dark",
+  "label": "Kimi · 月华星轨娘",
+  "mode": "dark",
+  "seeds": {
+    "background": "#14192B",
+    "foreground": "#EFF2FA",
+    "primary": "#A6B8FF",
+    "primaryForeground": "#101526",
+    "codeForeground": "#FFA6CE",
+    "sidebar": "#131829F2",
+    "card": "#1D243EE6",
+    "homeGlow": "#818CF842",
+    "border": "#818CF822",
+    "cardBorder": "#BAC8FF38",
+    "link": "#7CD2FF",
+    "success": "#72E8C8",
+    "warning": "#FFD666",
+    "error": "#FF96AA",
+    "sidebarStrong": "#101524",
+    "cardStrong": "#242D4D",
+    "borderStrong": "#BAC8FF55",
+    "cardBorderStrong": "#DBE4FF6B"
+  },
+  "syntax": {
+    "comment": "#9AA3D6",
+    "punctuation": "#C9D2F8",
+    "property": "#82C8FF",
+    "deleted": "#FF94A8",
+    "inserted": "#80E8C8",
+    "tag": "#FF9EC7",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#80E8C8",
+    "attrName": "#D4B2FF",
+    "builtin": "#72E4F8",
+    "operator": "#8AD4FF",
+    "variable": "#F0F2FC",
+    "attrValue": "#80E8C8",
+    "keyword": "#D4B2FF",
+    "function": "#82C8FF",
+    "className": "#FFE082",
+    "regex": "#72E4F8"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/kimi_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/kimi_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

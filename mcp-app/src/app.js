@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.5.0" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.6.0" }, {});
 
 const uiState = {
   payload: null,
@@ -114,19 +114,24 @@ function render() {
       </button>`;
   };
 
-  const geminiList = p.series.filter((s) => s.family === "gemini" || s.family === "aurora");
-  const deepseekList = p.series.filter((s) => s.family === "deepseek");
-  const otherList = p.series.filter((s) => s.family !== "gemini" && s.family !== "aurora" && s.family !== "deepseek");
+  const chibiList = p.series.filter((s) => s.isChibi);
+  const geminiList = p.series.filter((s) => !s.isChibi && (s.family === "gemini" || s.family === "aurora"));
+  const deepseekList = p.series.filter((s) => !s.isChibi && s.family === "deepseek");
+  const otherList = p.series.filter((s) => !s.isChibi && s.family !== "gemini" && s.family !== "aurora" && s.family !== "deepseek");
 
   const sectionsHtml = `
     <div class="sections">
       <div class="sec">
+        <div class="sec-head"><span>Q 版萌团系列</span><span class="sec-count">${chibiList.length}</span><span class="sec-line"></span></div>
+        <div class="grid-4">${chibiList.map(renderCard).join("")}</div>
+      </div>
+      <div class="sec">
         <div class="sec-head"><span>Gemini 猫娘系列</span><span class="sec-count">${geminiList.length}</span><span class="sec-line"></span></div>
-        <div class="grid-4">${geminiList.map(renderCard).join("")}</div>
+        <div class="grid-3">${geminiList.map(renderCard).join("")}</div>
       </div>
       <div class="sec">
         <div class="sec-head"><span>DeepSeek 蓝鲸娘系列</span><span class="sec-count">${deepseekList.length}</span><span class="sec-line"></span></div>
-        <div class="grid-4">${deepseekList.map(renderCard).join("")}</div>
+        <div class="grid-3">${deepseekList.map(renderCard).join("")}</div>
       </div>
       <div class="sec">
         <div class="sec-head"><span>全明星旗舰系列</span><span class="sec-count">${otherList.length}</span><span class="sec-line"></span></div>
@@ -164,7 +169,7 @@ function render() {
           <span class="ctrl-caption">范围</span>
           <div class="seg" role="group" aria-label="切换范围">
             <button class="${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis} title="点击卡片即刻热切当前正在使用的任意本插件主题">全局热切</button>
-            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 26 套独立角色预设">仅快捷槽</button>
+            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 30 套独立角色预设">仅快捷槽</button>
           </div>
         </div>
 
@@ -176,7 +181,7 @@ function render() {
           </div>
         </div>
 
-        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-13 共 26 套主题恢复为各自独立的角色预设">重置预设</button>
+        <button class="ghost-btn" data-action="reset" ${dis} title="将 01-15 共 30 套主题恢复为各自独立的角色预设">重置预设</button>
       </div>
     </div>
 

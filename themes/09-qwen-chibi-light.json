@@ -1,0 +1,57 @@
+{
+  "id": "09-qwen-chibi-light",
+  "label": "Qwen · Q版千问团",
+  "mode": "light",
+  "seeds": {
+    "background": "#F3F2F7",
+    "foreground": "#1D1E30",
+    "primary": "#4A43C4",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#9C2862",
+    "sidebar": "#F1F0F5F5",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#6366F122",
+    "border": "#5A54B81F",
+    "cardBorder": "#5A54B830",
+    "link": "#1B52BF",
+    "success": "#0D7563",
+    "warning": "#9C4E00",
+    "error": "#BD1C38",
+    "sidebarStrong": "#EAE8F0",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#4338CA45",
+    "cardBorderStrong": "#4338CA59"
+  },
+  "syntax": {
+    "comment": "#5E5C78",
+    "punctuation": "#44425E",
+    "property": "#1A54C8",
+    "deleted": "#C41E3A",
+    "inserted": "#0E7A68",
+    "tag": "#AD2167",
+    "constant": "#A85200",
+    "number": "#A85200",
+    "string": "#11725C",
+    "attrName": "#6634BD",
+    "builtin": "#0D6B82",
+    "operator": "#1D58D8",
+    "variable": "#201F2E",
+    "attrValue": "#11725C",
+    "keyword": "#6634BD",
+    "function": "#1A54C8",
+    "className": "#A65000",
+    "regex": "#0D6B82"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/qwen_chibi_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/qwen_chibi_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}
