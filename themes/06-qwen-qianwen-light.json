@@ -1,0 +1,62 @@
+{
+  "id": "06-qwen-qianwen-light",
+  "label": "Qwen · 云锦千问娘",
+  "mode": "light",
+  "seeds": {
+    "background": "#EEF0FA",
+    "foreground": "#1A1C33",
+    "primary": "#4640C9",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#9C2862",
+    "sidebar": "#DDE1F7E6",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#6366F133",
+    "border": "#4F46E53B",
+    "cardBorder": "#4F46E54D",
+    "link": "#1B52BF",
+    "success": "#0D7563",
+    "warning": "#9C4E00",
+    "error": "#BD1C38",
+    "sidebarStrong": "#D2D7F2",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#4338CA59",
+    "cardBorderStrong": "#4338CA6B"
+  },
+  "syntax": {
+    "comment": "#5E5C7C",
+    "punctuation": "#444264",
+    "property": "#1A54C8",
+    "deleted": "#C41E3A",
+    "inserted": "#0E7A68",
+    "tag": "#AD2167",
+    "constant": "#A85200",
+    "number": "#A85200",
+    "string": "#11725C",
+    "attrName": "#6D35C9",
+    "builtin": "#0D6B82",
+    "operator": "#1D58D8",
+    "variable": "#1E1D30",
+    "attrValue": "#11725C",
+    "keyword": "#6D35C9",
+    "function": "#1A54C8",
+    "className": "#A65000",
+    "regex": "#0D6B82"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/qwen_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/qwen_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-qwen-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

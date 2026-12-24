@@ -1,0 +1,62 @@
+{
+  "id": "07-claude-literary-dark",
+  "label": "Claude · 暖杏书卷娘",
+  "mode": "dark",
+  "seeds": {
+    "background": "#201A17",
+    "foreground": "#F5EFEA",
+    "primary": "#F4A278",
+    "primaryForeground": "#1E1410",
+    "codeForeground": "#FFB88C",
+    "sidebar": "#2E221CE0",
+    "card": "#362922E6",
+    "homeGlow": "#EA580C4A",
+    "border": "#F4A2784A",
+    "cardBorder": "#FDBA7459",
+    "link": "#88CCF5",
+    "success": "#85E5BC",
+    "warning": "#FFD66B",
+    "error": "#FF9898",
+    "sidebarStrong": "#211814",
+    "cardStrong": "#3D2F27",
+    "borderStrong": "#FDBA7470",
+    "cardBorderStrong": "#FED7AA80"
+  },
+  "syntax": {
+    "comment": "#BBA89D",
+    "punctuation": "#E2D5CC",
+    "property": "#8ECEF7",
+    "deleted": "#FF9898",
+    "inserted": "#88E8BF",
+    "tag": "#FFAD87",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#88E8BF",
+    "attrName": "#E5B8FF",
+    "builtin": "#7EE3EB",
+    "operator": "#F4A278",
+    "variable": "#F5EFEA",
+    "attrValue": "#88E8BF",
+    "keyword": "#F7B08A",
+    "function": "#8ECEF7",
+    "className": "#FFE082",
+    "regex": "#88E8BF"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/claude_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/claude_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-claude-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

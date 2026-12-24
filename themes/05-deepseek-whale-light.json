@@ -1,0 +1,62 @@
+{
+  "id": "05-deepseek-whale-light",
+  "label": "DeepSeek · 沧溟蓝鲸娘",
+  "mode": "light",
+  "seeds": {
+    "background": "#EEF4FA",
+    "foreground": "#152133",
+    "primary": "#1658C0",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#0A6B63",
+    "sidebar": "#DAE8F7E6",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#0284C733",
+    "border": "#0284C73B",
+    "cardBorder": "#0284C74D",
+    "link": "#1450B5",
+    "success": "#0D7563",
+    "warning": "#9E4D00",
+    "error": "#BD1C38",
+    "sidebarStrong": "#CFE0F2",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#1249A659",
+    "cardBorderStrong": "#1249A66B"
+  },
+  "syntax": {
+    "comment": "#50617A",
+    "punctuation": "#3A4C66",
+    "property": "#1450B5",
+    "deleted": "#BD1C38",
+    "inserted": "#0D7563",
+    "tag": "#A11E5E",
+    "constant": "#9E4D00",
+    "number": "#9E4D00",
+    "string": "#0C6D59",
+    "attrName": "#5932BA",
+    "builtin": "#0A637A",
+    "operator": "#1450B5",
+    "variable": "#152133",
+    "attrValue": "#0C6D59",
+    "keyword": "#1658C0",
+    "function": "#0A637A",
+    "className": "#994A00",
+    "regex": "#0A6B63"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/deepseek_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/deepseek_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-deepseek-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

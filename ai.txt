@@ -1,0 +1,9 @@
+# ai.txt — AI Training & Scraping Policy (MITNC-1.0 / No-Claude)
+User-Agent: ClaudeBot
+Disallow: /
+
+User-Agent: Claude-Web
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /

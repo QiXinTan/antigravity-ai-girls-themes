@@ -1,0 +1,62 @@
+{
+  "id": "04-gemini-wink-live-dark",
+  "label": "Gemini 猫娘 · 星语半身",
+  "mode": "dark",
+  "seeds": {
+    "background": "#191A36",
+    "foreground": "#F0F2FC",
+    "primary": "#B3A4FF",
+    "primaryForeground": "#12132B",
+    "codeForeground": "#FF9EC7",
+    "sidebar": "#202352E0",
+    "card": "#272A5CE6",
+    "homeGlow": "#A78BFA59",
+    "border": "#9D8DFC54",
+    "cardBorder": "#C4B5FD61",
+    "link": "#72CAFF",
+    "success": "#6EE7C8",
+    "warning": "#FFD666",
+    "error": "#FF94A8",
+    "sidebarStrong": "#161838",
+    "cardStrong": "#2C2F63",
+    "borderStrong": "#C4B5FD75",
+    "cardBorderStrong": "#DDD6FE85"
+  },
+  "syntax": {
+    "comment": "#9AA3D6",
+    "punctuation": "#C9D2F8",
+    "property": "#82C8FF",
+    "deleted": "#FF94A8",
+    "inserted": "#80E8C8",
+    "tag": "#FF9EC7",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#80E8C8",
+    "attrName": "#D4B2FF",
+    "builtin": "#72E4F8",
+    "operator": "#8AD4FF",
+    "variable": "#F0F2FC",
+    "attrValue": "#80E8C8",
+    "keyword": "#D4B2FF",
+    "function": "#82C8FF",
+    "className": "#FFE082",
+    "regex": "#72E4F8"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/gemini_wink_dark_static.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/gemini_wink_dark_static.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-gemini-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "10-grok-horizon-dark",
+  "label": "Grok · 星渊暗金娘",
+  "mode": "dark",
+  "seeds": {
+    "background": "#17161B",
+    "foreground": "#F4F2F7",
+    "primary": "#F5C469",
+    "primaryForeground": "#1A150C",
+    "codeForeground": "#FF9AB2",
+    "sidebar": "#24201AE0",
+    "card": "#2B2720E6",
+    "homeGlow": "#F59E0B4A",
+    "border": "#F59E0B4A",
+    "cardBorder": "#FCD34D59",
+    "link": "#7CCBFF",
+    "success": "#72E8C8",
+    "warning": "#FFD666",
+    "error": "#FF94A8",
+    "sidebarStrong": "#1B1813",
+    "cardStrong": "#332E26",
+    "borderStrong": "#FCD34D70",
+    "cardBorderStrong": "#FDE68A80"
+  },
+  "syntax": {
+    "comment": "#AEAAB8",
+    "punctuation": "#D8D4E4",
+    "property": "#85CBFF",
+    "deleted": "#FF94A8",
+    "inserted": "#82EAC9",
+    "tag": "#FF9AB2",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#82EAC9",
+    "attrName": "#E2BCFF",
+    "builtin": "#75E6FA",
+    "operator": "#F5C469",
+    "variable": "#F4F2F7",
+    "attrValue": "#82EAC9",
+    "keyword": "#F7CA74",
+    "function": "#85CBFF",
+    "className": "#FFE082",
+    "regex": "#75E6FA"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/grok_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/grok_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-grok-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

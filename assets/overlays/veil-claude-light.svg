@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="rv" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F6F1E9" stop-opacity="0" />
+      <stop offset="6%" stop-color="#F6F1E9" stop-opacity="0.45" />
+      <stop offset="13%" stop-color="#F6F1E9" stop-opacity="0.78" />
+      <stop offset="83%" stop-color="#F6F1E9" stop-opacity="0.86" />
+      <stop offset="93%" stop-color="#F6F1E9" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#F6F1E9" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="mt1" x1="0" y1="0" x2="72" y2="-40.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B54824" stop-opacity="0.92" />
+      <stop offset="42%" stop-color="#D97706" stop-opacity="0.40" />
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="mt2" x1="0" y1="0" x2="64" y2="-36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#147558" stop-opacity="0.88" />
+      <stop offset="42%" stop-color="#B54824" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#B54824" stop-opacity="0" />
+    </linearGradient>
+    <style>
+      @keyframes glideA {
+        0%, 6% { opacity: 0; transform: translate(0px, 0px); }
+        11% { opacity: 0.76; }
+        24% { opacity: 0; transform: translate(-128px, 72px); }
+        100% { opacity: 0; transform: translate(-128px, 72px); }
+      }
+      @keyframes glideB {
+        0%, 38% { opacity: 0; transform: translate(0px, 0px); }
+        43% { opacity: 0.76; }
+        56% { opacity: 0; transform: translate(-112px, 63px); }
+        100% { opacity: 0; transform: translate(-112px, 63px); }
+      }
+      @keyframes glideC {
+        0%, 70% { opacity: 0; transform: translate(0px, 0px); }
+        75% { opacity: 0.76; }
+        88% { opacity: 0; transform: translate(-120px, 67.5px); }
+        100% { opacity: 0; transform: translate(-120px, 67.5px); }
+      }
+      .ma { animation: glideA 9.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+      .mb { animation: glideB 13.0s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+      .mc { animation: glideC 16.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .ma, .mb, .mc { animation: none; opacity: 0; }
+      }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1200" height="900" fill="url(#rv)" />
+  <!-- Left outer non-text margin meteors (aspect-ratio preserved via nested SVG) -->
+  <svg x="0" y="0" width="15%" height="100%" viewBox="0 0 180 900" preserveAspectRatio="xMinYMid slice">
+    <g transform="translate(156, 120)"><g class="ma">
+      <line x1="0" y1="0" x2="72" y2="-40.5" stroke="url(#mt1)" stroke-width="1.55" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.7" fill="#B54824" />
+    </g></g>
+    <g transform="translate(148, 490)"><g class="mb">
+      <line x1="0" y1="0" x2="64" y2="-36" stroke="url(#mt2)" stroke-width="1.45" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.6" fill="#147558" />
+    </g></g>
+  </svg>
+  <!-- Upper distant sky meteor (aspect-ratio preserved via nested SVG) -->
+  <svg x="16%" y="0" width="58%" height="18%" viewBox="0 0 700 162" preserveAspectRatio="xMidYMin slice">
+    <g transform="translate(520, 44)"><g class="mc">
+      <line x1="0" y1="0" x2="68" y2="-38.25" stroke="url(#mt1)" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="1.5" fill="#B54824" />
+    </g></g>
+  </svg>
+</svg>

@@ -1,0 +1,62 @@
+{
+  "id": "03-gemini-aurora-live-light",
+  "label": "Gemini 猫娘 · 极光星湖 Live",
+  "mode": "light",
+  "seeds": {
+    "background": "#DCE4F5",
+    "foreground": "#11182B",
+    "primary": "#1E50BD",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#9E195A",
+    "sidebar": "#CBD7F2E8",
+    "card": "#F5F8FFEB",
+    "homeGlow": "#38BDF83D",
+    "border": "#2563EB3D",
+    "cardBorder": "#2563EB4D",
+    "link": "#154AB3",
+    "success": "#0A6E5C",
+    "warning": "#914700",
+    "error": "#B31935",
+    "sidebarStrong": "#BFCDEC",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#1D4ED859",
+    "cardBorderStrong": "#1D4ED86B"
+  },
+  "syntax": {
+    "comment": "#4A5673",
+    "punctuation": "#343E59",
+    "property": "#154AB3",
+    "deleted": "#B31935",
+    "inserted": "#0A6E5C",
+    "tag": "#9E195A",
+    "constant": "#914700",
+    "number": "#914700",
+    "string": "#0A6B56",
+    "attrName": "#5B2BB5",
+    "builtin": "#095E75",
+    "operator": "#154AB3",
+    "variable": "#11182B",
+    "attrValue": "#0A6B56",
+    "keyword": "#5B2BB5",
+    "function": "#154AB3",
+    "className": "#8C4400",
+    "regex": "#095E75"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/aurora_light_live.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/aurora_light_live.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-aurora-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "10-grok-horizon-light",
+  "label": "Grok · 星渊暗金娘",
+  "mode": "light",
+  "seeds": {
+    "background": "#F5F3EC",
+    "foreground": "#211E23",
+    "primary": "#915404",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#AB1D40",
+    "sidebar": "#EAE4D5E6",
+    "card": "#FFFDF9EB",
+    "homeGlow": "#D9770630",
+    "border": "#B453093B",
+    "cardBorder": "#B453094D",
+    "link": "#1A54C2",
+    "success": "#0D7563",
+    "warning": "#964C00",
+    "error": "#BA1C38",
+    "sidebarStrong": "#E0D9C6",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#7D480359",
+    "cardBorderStrong": "#7D48036B"
+  },
+  "syntax": {
+    "comment": "#66606B",
+    "punctuation": "#4B4650",
+    "property": "#1A54C2",
+    "deleted": "#BA1C38",
+    "inserted": "#0D7563",
+    "tag": "#AB1D40",
+    "constant": "#915404",
+    "number": "#915404",
+    "string": "#10705A",
+    "attrName": "#6933C2",
+    "builtin": "#0C687D",
+    "operator": "#915404",
+    "variable": "#211E23",
+    "attrValue": "#10705A",
+    "keyword": "#915404",
+    "function": "#1A54C2",
+    "className": "#8C5000",
+    "regex": "#0D7563"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/grok_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/grok_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-grok-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

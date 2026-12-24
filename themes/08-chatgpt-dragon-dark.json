@@ -1,0 +1,62 @@
+{
+  "id": "08-chatgpt-dragon-dark",
+  "label": "ChatGPT · 银龙云梦娘",
+  "mode": "dark",
+  "seeds": {
+    "background": "#111F1C",
+    "foreground": "#EDF7F4",
+    "primary": "#6CE5BF",
+    "primaryForeground": "#0A1A16",
+    "codeForeground": "#DCBFFF",
+    "sidebar": "#152E28E0",
+    "card": "#1B3630E6",
+    "homeGlow": "#10B9814D",
+    "border": "#34D3994A",
+    "cardBorder": "#6EE7B759",
+    "link": "#80CEFF",
+    "success": "#6CE5BF",
+    "warning": "#FFD666",
+    "error": "#FF96AA",
+    "sidebarStrong": "#0E211D",
+    "cardStrong": "#214039",
+    "borderStrong": "#6EE7B770",
+    "cardBorderStrong": "#A7F3D080"
+  },
+  "syntax": {
+    "comment": "#96BCB3",
+    "punctuation": "#C6E5DE",
+    "property": "#85CBFF",
+    "deleted": "#FF96AA",
+    "inserted": "#78F2D0",
+    "tag": "#FFA3CB",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#78F2D0",
+    "attrName": "#DCBFFF",
+    "builtin": "#75EAFA",
+    "operator": "#6CE5BF",
+    "variable": "#EDF7F4",
+    "attrValue": "#78F2D0",
+    "keyword": "#DCBFFF",
+    "function": "#85CBFF",
+    "className": "#FFE082",
+    "regex": "#6CE5BF"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/gpt_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/gpt_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-gpt-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

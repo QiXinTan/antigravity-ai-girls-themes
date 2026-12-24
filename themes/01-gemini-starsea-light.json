@@ -1,0 +1,62 @@
+{
+  "id": "01-gemini-starsea-light",
+  "label": "Gemini 猫娘 · 星海",
+  "mode": "light",
+  "seeds": {
+    "background": "#F2EFFA",
+    "foreground": "#1E1D30",
+    "primary": "#5E4AE3",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#AD2167",
+    "sidebar": "#E3DDF8E6",
+    "card": "#FFFFFFEB",
+    "homeGlow": "#8B7CF638",
+    "border": "#6C5CE73D",
+    "cardBorder": "#6C5CE74D",
+    "link": "#1D58D8",
+    "success": "#0E7A68",
+    "warning": "#A34F00",
+    "error": "#C41E3A",
+    "sidebarStrong": "#DAD3F5",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#5240CC59",
+    "cardBorderStrong": "#5240CC6B"
+  },
+  "syntax": {
+    "comment": "#5E5C7C",
+    "punctuation": "#444264",
+    "property": "#1A54C8",
+    "deleted": "#C41E3A",
+    "inserted": "#0E7A68",
+    "tag": "#AD2167",
+    "constant": "#A85200",
+    "number": "#A85200",
+    "string": "#11725C",
+    "attrName": "#6D35C9",
+    "builtin": "#0D6B82",
+    "operator": "#1D58D8",
+    "variable": "#1E1D30",
+    "attrValue": "#11725C",
+    "keyword": "#6D35C9",
+    "function": "#1A54C8",
+    "className": "#A65000",
+    "regex": "#0D6B82"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/starcat_A_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/starcat_A_light_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-gemini-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}
