@@ -1,0 +1,62 @@
+{
+  "id": "00-quick-switch-dark",
+  "label": "✨ AI 娘 · 快捷切换槽",
+  "mode": "dark",
+  "seeds": {
+    "background": "#171938",
+    "foreground": "#F2F3FC",
+    "primary": "#A5AEFF",
+    "primaryForeground": "#11132B",
+    "codeForeground": "#FFD478",
+    "sidebar": "#1F224EE0",
+    "card": "#26295AE6",
+    "homeGlow": "#818CF854",
+    "border": "#818CF852",
+    "cardBorder": "#A5B4FC61",
+    "link": "#7CCBFF",
+    "success": "#72E8C8",
+    "warning": "#FFD666",
+    "error": "#FF96AA",
+    "sidebarStrong": "#151738",
+    "cardStrong": "#2C3066",
+    "borderStrong": "#A5B4FC75",
+    "cardBorderStrong": "#C7D2FE85"
+  },
+  "syntax": {
+    "comment": "#9CA5DA",
+    "punctuation": "#CBD2FA",
+    "property": "#85CBFF",
+    "deleted": "#FF96AA",
+    "inserted": "#7CF0CE",
+    "tag": "#FFA3CB",
+    "constant": "#FFD66B",
+    "number": "#FFD66B",
+    "string": "#7CF0CE",
+    "attrName": "#D6B8FF",
+    "builtin": "#72E4F8",
+    "operator": "#94C8FF",
+    "variable": "#F2F3FC",
+    "attrValue": "#7CF0CE",
+    "keyword": "#C8B2FF",
+    "function": "#85CBFF",
+    "className": "#FFE082",
+    "regex": "#72E4F8"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/wallpapers/qwen_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/wallpapers/qwen_dark_4k.webp",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/overlays/veil-qwen-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

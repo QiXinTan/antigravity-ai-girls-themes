@@ -44,7 +44,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/wallpapers/aurora_light_live.webp",
+      "src": "assets/wallpapers/aurora_light_static.webp",
       "rendering": "auto",
       "opacity": 1
     },

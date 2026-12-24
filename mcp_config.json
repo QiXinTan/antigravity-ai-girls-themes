@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "switcher": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mcp-app/dist/server.cjs",
+        "--plugin_root=${PLUGIN_ROOT}",
+        "--data_dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

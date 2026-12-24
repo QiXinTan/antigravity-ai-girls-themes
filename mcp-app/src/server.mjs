@@ -1,0 +1,416 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  CallToolRequestSchema,
+  ListResourcesRequestSchema,
+  ListToolsRequestSchema,
+  ReadResourceRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+import CATALOG from "./catalog.json" with { type: "json" };
+
+const PLUGIN_VERSION = "1.2.0";
+const APP_URI = "ui://ai-girls-themes/switcher.html";
+const APP_MIME = "text/html;profile=mcp-app";
+const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
+
+function resolveSelfDir() {
+  if (typeof __dirname === "string" && __dirname.length > 0) return __dirname;
+  return process.cwd();
+}
+
+function parseArg(prefix) {
+  for (const arg of process.argv.slice(2)) {
+    if (arg.startsWith(prefix)) {
+      const v = arg.slice(prefix.length).trim();
+      if (v) return path.resolve(v);
+    }
+  }
+  return null;
+}
+
+function resolvePluginRoot() {
+  const fromArg = parseArg("--plugin_root=");
+  if (fromArg) return fromArg;
+  let cur = resolveSelfDir();
+  for (let i = 0; i < 5; i++) {
+    if (fs.existsSync(path.join(cur, "plugin.json"))) return cur;
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    cur = parent;
+  }
+  return path.resolve(resolveSelfDir(), "../..");
+}
+
+const PLUGIN_ROOT = resolvePluginRoot();
+const DATA_DIR = parseArg("--data_dir=") || path.join(PLUGIN_ROOT, "mcp-app", ".data");
+const STATE_PATH = path.join(DATA_DIR, "switcher_state.json");
+const SERIES = CATALOG.series;
+const SERIES_IDS = SERIES.map((s) => s.id);
+
+const DEFAULT_STATE = {
+  activeSeriesId: "01-gemini-starsea",
+  clarityTier: "veil", // "pure" | "veil" | "read"
+  meteors: true,
+  auroraLive: true,
+  syncAllActive: true, // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
+  updatedAt: null,
+};
+
+function loadState() {
+  try {
+    if (!fs.existsSync(STATE_PATH)) return { ...DEFAULT_STATE };
+    const raw = JSON.parse(fs.readFileSync(STATE_PATH, "utf8"));
+    return {
+      activeSeriesId: SERIES_IDS.includes(raw?.activeSeriesId) ? raw.activeSeriesId : DEFAULT_STATE.activeSeriesId,
+      clarityTier: ["pure", "veil", "read"].includes(raw?.clarityTier) ? raw.clarityTier : DEFAULT_STATE.clarityTier,
+      meteors: typeof raw?.meteors === "boolean" ? raw.meteors : DEFAULT_STATE.meteors,
+      auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
+      syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
+      updatedAt: raw?.updatedAt || null,
+    };
+  } catch {
+    return { ...DEFAULT_STATE };
+  }
+}
+
+function saveState(st) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const next = { ...st, updatedAt: new Date().toISOString() };
+  const tmp = `${STATE_PATH}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + "\n", "utf8");
+  fs.renameSync(tmp, STATE_PATH);
+  return next;
+}
+
+function buildThemePayload(tid, label, mode, seriesEntry, state) {
+  const mdata = seriesEntry[mode];
+  const useLive = seriesEntry.hasLive ? state.auroraLive : true;
+  const chatSrc = useLive ? mdata.chat : (mdata.staticAlt || mdata.chat);
+  const wallpapers = {
+    home: { src: mdata.home, rendering: "auto", opacity: 1 },
+    chat: { src: chatSrc, rendering: "auto", opacity: 1 },
+  };
+  if (state.meteors || state.clarityTier !== "pure") {
+    wallpapers.chatColumn = {
+      src: `assets/overlays/${state.clarityTier}-${seriesEntry.family}-${mode}.svg`,
+      rendering: "auto",
+      opacity: 1,
+    };
+  }
+  return {
+    id: tid,
+    label,
+    mode,
+    seeds: mdata.seeds,
+    syntax: mdata.syntax,
+    wallpapers,
+  };
+}
+
+function writeJsonAtomic(filePath, obj) {
+  const dir = path.dirname(filePath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = path.join(dir, `.tmp.${path.basename(filePath)}.${process.pid}`);
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2) + "\n", "utf8");
+  fs.renameSync(tmp, filePath);
+}
+
+function applyStateToThemes(state) {
+  const themesDir = path.join(PLUGIN_ROOT, "themes");
+  const chosen = SERIES.find((s) => s.id === state.activeSeriesId) || SERIES[0];
+
+  // 1. Always update the dedicated Quick Switch Slot (00-quick-switch-dark/light.json)
+  for (const mode of ["dark", "light"]) {
+    const tid = `00-quick-switch-${mode}`;
+    const obj = buildThemePayload(tid, QUICK_SLOT_LABEL, mode, chosen, state);
+    writeJsonAtomic(path.join(themesDir, `${tid}.json`), obj);
+  }
+
+  // 2. Update 01..10 presets:
+  //    - If syncAllActive === true: mirror chosen character's visual skin into every preset slot (preserving each preset's id & label!)
+  //      so WHICHEVER theme preset the user currently has enabled in AGY hot-swaps LIVE in <100ms without opening Settings!
+  //    - If syncAllActive === false: restore each of 01..10 to its own character while applying global clarityTier / meteors / auroraLive!
+  for (const s of SERIES) {
+    const targetSeries = state.syncAllActive ? chosen : s;
+    for (const mode of ["dark", "light"]) {
+      const tid = `${s.id}-${mode}`;
+      const obj = buildThemePayload(tid, s.label, mode, targetSeries, state);
+      writeJsonAtomic(path.join(themesDir, `${tid}.json`), obj);
+    }
+  }
+}
+
+function buildClientPayload(state) {
+  return {
+    ok: true,
+    pluginVersion: PLUGIN_VERSION,
+    quickSlotLabel: QUICK_SLOT_LABEL,
+    state,
+    series: SERIES.map((s) => ({
+      id: s.id,
+      thumbKey: s.thumbKey,
+      label: s.label,
+      shortName: s.shortName,
+      tag: s.tag,
+      subtitle: s.subtitle,
+      family: s.family,
+      hasLive: Boolean(s.hasLive),
+      darkAccent: s.dark.seeds.primary,
+      darkBg: s.dark.seeds.background,
+      lightAccent: s.light.seeds.primary,
+      lightBg: s.light.seeds.background,
+    })),
+  };
+}
+
+function readAppHtml() {
+  const p = process.env.AI_GIRLS_SWITCHER_HTML || path.join(PLUGIN_ROOT, "mcp-app", "dist", "app.html");
+  if (!fs.existsSync(p)) {
+    throw new Error(`找不到主题切换台 HTML: ${p}`);
+  }
+  return fs.readFileSync(p, "utf8");
+}
+
+const TOOLS = [
+  {
+    name: "open_theme_switcher",
+    title: "AI 娘主题切换",
+    description:
+      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（同时常驻于左侧主导航栏与右侧 + 面板），一键热切 10 位 AI 娘主题、切换 0% 无遮罩原画超清模式、开关微流星或极光飘发动态效果。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        seriesId: {
+          type: "string",
+          description: "可选：打开面板的同时立即切换到指定角色系列 ID",
+          enum: SERIES_IDS,
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: "AI 娘主题切换",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    _meta: {
+      ui: {
+        resourceUri: APP_URI,
+      },
+      "com.google.antigravity/ui": {
+        entrypoints: [
+          {
+            type: "aux_pane",
+            title: "AI 娘主题切换",
+            hideFloatingComposer: true,
+          },
+          {
+            type: "global",
+            title: "AI 娘主题切换",
+          },
+        ],
+      },
+    },
+  },
+  {
+    name: "get_switcher_state",
+    title: "读取主题切换台状态",
+    description: "供切换台前端读取当前激活的 AI 娘角色、清晰度遮罩挡位与动效开关。",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+  },
+  {
+    name: "quick_apply_character",
+    title: "一键切换 AI 娘主题",
+    description: "供切换台前端一键热切到指定 AI 娘角色壁纸与全套毛玻璃目录栏/代码高亮配色。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        seriesId: { type: "string", enum: SERIES_IDS },
+        syncAllActive: { type: "boolean" },
+      },
+      required: ["seriesId"],
+      additionalProperties: false,
+    },
+    _meta: { ui: { visibility: ["app"] } },
+  },
+  {
+    name: "update_clarity_fx",
+    title: "调整清晰度遮罩与流星/Live动效",
+    description: "供切换台前端实时切换 0% 原画无遮罩 / 清透高锐 / 护字增强、微流星开关及极光动态/静态模式。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
+        meteors: { type: "boolean" },
+        auroraLive: { type: "boolean" },
+        syncAllActive: { type: "boolean" },
+      },
+      additionalProperties: false,
+    },
+    _meta: { ui: { visibility: ["app"] } },
+  },
+  {
+    name: "reset_all_presets",
+    title: "恢复 20 套独立角色预设",
+    description: "将 01-10 共 20 套深浅主题恢复为各自独立的角色立绘，仅保留「✨ AI 娘 · 快捷切换槽」作为单槽切换。",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+  },
+];
+
+const server = new Server(
+  { name: "ai-girls-theme-switcher", version: PLUGIN_VERSION },
+  { capabilities: { tools: {}, resources: {} } }
+);
+
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+  resources: [
+    {
+      uri: APP_URI,
+      name: "AI 娘主题切换台",
+      description: "10 大 AI 娘主题一键热切与原画清晰度/微流星空控面板",
+      mimeType: APP_MIME,
+      _meta: { ui: { prefersBorder: false } },
+    },
+  ],
+}));
+
+server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
+  if (req.params.uri !== APP_URI) {
+    throw new Error(`未知 UI 资源: ${req.params.uri}`);
+  }
+  return {
+    contents: [
+      {
+        uri: APP_URI,
+        mimeType: APP_MIME,
+        text: readAppHtml(),
+        _meta: { ui: { prefersBorder: false } },
+      },
+    ],
+  };
+});
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+
+server.setRequestHandler(CallToolRequestSchema, async (req) => {
+  const { name, arguments: rawArgs } = req.params;
+  const args = rawArgs && typeof rawArgs === "object" ? rawArgs : {};
+
+  try {
+    let st = loadState();
+
+    if (name === "open_theme_switcher") {
+      if (typeof args.seriesId === "string" && SERIES_IDS.includes(args.seriesId)) {
+        st.activeSeriesId = args.seriesId;
+        st = saveState(st);
+        applyStateToThemes(st);
+      }
+      const chosen = SERIES.find((s) => s.id === st.activeSeriesId) || SERIES[0];
+      const payload = buildClientPayload(st);
+      return {
+        content: [
+          {
+            type: "text",
+            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；清晰度模式：${st.clarityTier}；微流星：${st.meteors ? "开启" : "关闭"}。`,
+          },
+        ],
+        structuredContent: payload,
+      };
+    }
+
+    if (name === "get_switcher_state") {
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: buildClientPayload(st),
+      };
+    }
+
+    if (name === "quick_apply_character") {
+      if (!SERIES_IDS.includes(args.seriesId)) {
+        throw new Error(`未知角色系列: ${args.seriesId}`);
+      }
+      st.activeSeriesId = args.seriesId;
+      if (typeof args.syncAllActive === "boolean") {
+        st.syncAllActive = args.syncAllActive;
+      }
+      st = saveState(st);
+      applyStateToThemes(st);
+      const chosen = SERIES.find((s) => s.id === st.activeSeriesId) || SERIES[0];
+      return {
+        content: [{ type: "text", text: `已一键切换至 ${chosen.label}` }],
+        structuredContent: {
+          ...buildClientPayload(st),
+          toast: st.syncAllActive
+            ? `⚡ 已实时热切为「${chosen.shortName}」（当前界面已即时生效）`
+            : `✨ 已更新快捷槽为「${chosen.shortName}」（请确保当前主题选在「${QUICK_SLOT_LABEL}」）`,
+        },
+      };
+    }
+
+    if (name === "update_clarity_fx") {
+      if (["pure", "veil", "read"].includes(args.clarityTier)) {
+        st.clarityTier = args.clarityTier;
+      }
+      if (typeof args.meteors === "boolean") {
+        st.meteors = args.meteors;
+      }
+      if (typeof args.auroraLive === "boolean") {
+        st.auroraLive = args.auroraLive;
+      }
+      if (typeof args.syncAllActive === "boolean") {
+        st.syncAllActive = args.syncAllActive;
+      }
+      st = saveState(st);
+      applyStateToThemes(st);
+      const tierLabel =
+        st.clarityTier === "pure"
+          ? "原画直出 (0% 遮罩)"
+          : st.clarityTier === "veil"
+            ? "清透高锐 (人物零雾感)"
+            : "护字增强";
+      return {
+        content: [{ type: "text", text: `已更新清晰度与动效：${tierLabel}` }],
+        structuredContent: {
+          ...buildClientPayload(st),
+          toast: `已应用：${tierLabel} · 微流星${st.meteors ? "开" : "关"} · 极光${st.auroraLive ? "动态" : "4K静态"}`,
+        },
+      };
+    }
+
+    if (name === "reset_all_presets") {
+      st.syncAllActive = false;
+      st = saveState(st);
+      applyStateToThemes(st);
+      return {
+        content: [{ type: "text", text: "已恢复 20 套独立角色预设" }],
+        structuredContent: {
+          ...buildClientPayload(st),
+          toast: "↺ 已恢复 10 系列 20 套独立预设！「✨ AI 娘 · 快捷切换槽」仍可单槽秒切。",
+        },
+      };
+    }
+
+    throw new Error(`未知工具: ${name}`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      isError: true,
+      content: [{ type: "text", text: msg }],
+      structuredContent: { ok: false, error: msg },
+    };
+  }
+});
+
+const transport = new StdioServerTransport();
+server.connect(transport).catch((err) => {
+  console.error("[ai-girls-theme-switcher] fatal:", err);
+  process.exit(1);
+});

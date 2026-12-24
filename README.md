@@ -1,32 +1,41 @@
-# ✨ AI 娘全明星 4K 动态护眼主题集 for Google Antigravity
+# ✨ AI 娘全明星 4K 动态护眼主题集 & 一键主题切换台 for Google Antigravity
 
 [English](./README.en.md) · [许可证：MITNC-1.0 (No-Claude)](./LICENSE) · [画师署名声明 (NOTICE)](./NOTICE.md) · [资产规格清单 (ASSETS)](./ASSETS.md)
 
-面向 **Google Antigravity** 原生插件系统打造的 **4K 超清 · 丝滑飘发真动态 · 通透彩色玻璃目录栏 · 护字护眼 UI 主题全家桶**。  
-一次性收录 **Gemini 猫娘（4 大旗舰款，含「极光星湖 Live」高帧率飘发托星真动态）** 以及 **DeepSeek 蓝鲸娘、Qwen 云锦千问娘、Claude 暖杏书卷娘、ChatGPT 银龙云梦娘、Kimi 月华星轨娘、Grok 星渊暗金娘** 共 **10 大系列 · 20 款（深色 + 明亮护眼自动配对）** 原生主题！
+面向 **Google Antigravity** 原生插件与 MCP App 架构打造的 **4K 超清锐化 · 丝滑飘发真动态 · 零雾感人物立绘 · 侧边栏一键换肤 UI 主题全家桶**（`v1.2.0`）。  
+一次性收录 **Gemini 猫娘（4 大旗舰款，含「极光星湖 Live」丝滑飘发托星动态）** 以及 **DeepSeek 蓝鲸娘、Qwen 云锦千问娘、Claude 暖杏书卷娘、ChatGPT 银龙云梦娘、Kimi 月华星轨娘、Grok 星渊暗金娘** 共 **10 大系列 · 22 款深浅配对主题**，并内置常驻于**左侧主导航栏**与**对话右上角 `+` 面板**的可视化**「AI 娘主题切换台」**！
 
 ![AI 娘全明星 10 大系列预览总览](./docs/themes-showcase.webp)
 
 ---
 
-## 🌟 核心设计亮点
+## ⚡ v1.2.0 重磅升级：侧边栏一键换肤 + 4K 零雾感超清锐化
 
-1. **丝滑不卡顿「极光星湖 Live」飘发托星真动态 + 全系列非文字区微流星**
-   - **极光星湖 Live**：基于开源动态壁纸底稿做时域去噪与 28 帧 `~15 FPS` 无缝乒乓循环优化（解码显存严格控制在 `< 114 MB` Chromium GPU 缓存预算内，**人物静立不乱晃、发丝随微风轻柔飘动、掌心四芒星环缓转，流畅不卡顿**）；亮色版专门加深为冰川暮光蓝紫底韵，色彩通透浓郁。
-   - **5.5K 画师原图精制 4K 系列**：基于画师 **ZipZipPipe**（及 **上善无形**）公开分享的 `3072×5504` 超清原档精抠合成至 `3840×2160`（4K UHD）。
-   - **60/120 FPS 纯矢量微流星**：在非文字左缘与远空顶栏叠加 `0 MB` 位图缓存开销的纯矢量小流星，连续快速打字零闪烁。
-2. **通透彩色玻璃质感目录栏（`sidebar` & `card`）**
-   - 告别单调死板的纯黑/纯灰右侧目录栏！全部 20 款主题的侧边目录栏与卡片均注入角色专属色调的**半透明磨砂水晶色（`#rrggbbaa`）**与**炫光玻璃描边（`border` / `cardBorder`）**，与主画布壁纸色彩浑然一体、层次分明。
-3. **自适应阅读列柔光护字层（`chatColumn`）+ 宝石级五色重点色**
-   - 阅读列底部自动贴合左右平滑羽化（无硬框）的护字柔纱，长句延伸到右侧人物边缘时依然保持 **11:1 – 15.5:1** 清晰阅读对比度，同时不遮挡文字区外侧 100% 鲜明立绘。
-   - 超链接、`` `行内代码` ``、主按钮与代码块采用**五色语义解耦**，全部通过 **WCAG AA** 对比度审计。
+1. **内置「AI 娘主题切换台」MCP App（零外部依赖 · 双常驻入口）**
+   - **随手即达**：同时挂载到 Antigravity **左侧主导航栏（`AI 娘主题切换`）** 与 **对话右侧边栏 `+` 菜单**，无需再去 `Settings > Appearance > Preset` 深层菜单翻找！
+   - **免进设置实时热切**：点击任意一位 AI 娘卡片，当前正在使用的主题即刻在 `< 100 ms` 内热重载壁纸、磨砂水晶目录栏、发光描边与代码高亮；也支持切换为单槽模式（仅更新 `✨ AI 娘 · 快捷切换槽`）或一键恢复 20 套各自独立的预设。
+   - **三挡清晰度 & 动效实时开关**：
+     - `💎 原画直出 (0% 遮罩·最锐利)`：彻底关闭阅读列底色柔纱，100% 展现 4K 原画锐度；
+     - `✨ 清透高锐 (默认·人物零雾感)`：仅在左侧文字区提供轻量柔垫，右侧 `50%–100%` 人物区保持 `0%` 遮罩，彻底告别“雾蒙蒙”感；
+     - `📖 护字增强`：长日志密集阅读时增强左侧文字衬底，右侧人物依旧零雾感；
+     - 支持随时一键开关 **🌠 背景微流星** 与切换 **🌊 极光星湖：丝滑飘发 Live / 4K 原画静态**。
+2. **全系列 4K USM 边缘锐化重制 + 高码率无白边精抠**
+   - 全套 `3840×2160` 静态壁纸采用边缘保持 `CIUnsharpMask` + `CISharpenLuminance` 双级锐化与 `-q 96 -sharp_yuv` 高色度精度编码，并彻底清理发丝环绕处的封闭白底残留。
+   - **极光星湖 Live** 升级至 `1536×864` 22 帧无缝乒乓丝滑循环（总解码显存 `111.4 MB < 128 MB` Chromium GPU 缓存阈值，**人物静立不晃、发丝轻飘、打字零闪烁不卡顿**），同时配套真 4K 静态首页壁纸。
+3. **通透彩色玻璃目录栏（`sidebar` & `card`）+ 宝石级五色重点色**
+   - 全部主题的右侧目录栏与卡片均采用角色同色系半透明磨砂水晶色（`#rrggbbaa`）与发光玻璃描边，全部通过 **WCAG AA** 对比度校验。
+
+> 💡 **AGY 系统渲染清晰度提示**：
+> - 请确保 **Settings > Appearance > Contrast** 保持默认（不要开启 *Strong 高对比度*，否则 AGY 系统会在整个对话壁纸上方强制叠加一层 `55%` 纯色雾幕）。
+> - 新建对话首页（Home）中下部渐隐为 AGY 宿主内置纵向 `mask-image` 渐变；进入任意对话页即可查看完整无渐隐 4K 立绘。
 
 ---
 
-## 🎨 收录主题一览（10 大系列 · 20 款深浅配对）
+## 🎨 收录主题一览（10 大角色系列 + 快捷切换槽）
 
 | 序号 | 预设名称 (`Preset Label`) | 深色氛围与目录栏质感 (Dark) | 明亮护眼氛围与目录栏质感 (Light) | 专属五色重点色体系 |
 | :---: | :--- | :--- | :--- | :--- |
+| **00** | **✨ AI 娘 · 快捷切换槽** | 随切换台实时幻化 | 随切换台实时幻化 | 绑定切换台当前所选角色 |
 | **01** | **Gemini 猫娘 · 星海** | 星夜紫靛 `#191A36` · 星晶紫玻璃栏 | 柔雾浅紫 `#F2EFFA` · 鸢尾磨砂栏 | 鸢尾紫 · 皇家蓝 · 异色瞳玫瑰粉与琥珀金 |
 | **02** | **Gemini 猫娘 · 星眸特写** | 暮星深紫 `#1D1F3D` · 暮光紫玻璃栏 | 柔雾浅紫 `#F2EFFA` · 鸢尾磨砂栏 | 鸢尾紫 · 天青蓝 · 樱珊瑚粉 · 星芒金 |
 | **03** | **Gemini 猫娘 · 极光星湖 Live** | 极光夜湖 `#131C31` · 极光青靛玻璃栏 | 冰川暮光蓝 `#DCE4F5` · 冰晶蓝玻璃栏 | 极光青绿 · 星湖蓝 · 紫晶 · 暖星金 |
@@ -40,36 +49,30 @@
 
 ---
 
-## 📁 友好清晰的仓库目录结构
+## 📁 仓库目录结构
 
 ```text
 antigravity-ai-girls-themes/
-├── plugin.json                 # Antigravity 插件清单
-├── themes/                     # 01~10 编号整齐的 20 款深浅双模式主题 JSON
+├── plugin.json                 # Antigravity 插件清单 (v1.2.0)
+├── mcp_config.json             # 内置一键主题切换台 MCP App 配置（复用宿主内置 Node，零依赖）
+├── bin/theme-switcher-server   # POSIX 兼容启动脚本
+├── mcp-app/
+│   ├── src/                    # 切换台服务端与前端源码、角色元数据
+│   └── dist/                   # 预打包单文件 server.cjs 与自包含 app.html
+├── themes/                     # 00 快捷槽 + 01~10 共 22 款深浅双模式主题 JSON
 ├── assets/
 │   ├── logo.png                # 插件高清图标
-│   ├── wallpapers/             # 4K 静态与高帧率 Live 动态 WebP 壁纸
-│   └── overlays/               # 阅读列柔光护字纱 + 60/120fps 纯矢量微流星 SVG
-├── docs/
-│   └── themes-showcase.webp    # 10 大系列 2×5 高清画廊预览图
-├── install.sh                  # macOS / Linux 本地一键安装脚本
-├── install.ps1                 # Windows PowerShell 本地一键安装脚本
+│   ├── wallpapers/             # 4K USM 超清锐化静态 & 1536×864 丝滑 Live WebP 壁纸
+│   └── overlays/               # 三挡清晰度（原画/清透/护字）+ 60/120fps 纯矢量微流星 SVG
+├── docs/themes-showcase.webp   # 10 大系列 2×5 高清画廊预览图
+├── install.sh / install.ps1    # macOS / Linux / Windows 本地一键安装脚本
 ├── LICENSE                     # MITNC-1.0 (MIT + No Claude 许可证)
-├── NOTICE.md                   # 画师署名与 CC BY-NC-SA 4.0 合规声明
-└── ASSETS.md                   # 壁纸分辨率与资产技术规格表
+└── NOTICE.md / ASSETS.md       # 画师署名、CC BY-NC-SA 4.0 合规声明与资产规格表
 ```
 
 ---
 
-## 🚀 一键安装指南
-
-### 方式一：通过 Antigravity CLI 一键安装（推荐）
-
-```bash
-agy plugin install https://github.com/QiXinTan/antigravity-ai-girls-themes
-```
-
-### 方式二：克隆仓库本地安装（macOS / Linux / Windows）
+## 🚀 一键安装与快捷换肤指南
 
 ```bash
 git clone https://github.com/QiXinTan/antigravity-ai-girls-themes.git
@@ -77,11 +80,12 @@ cd antigravity-ai-girls-themes
 ./install.sh          # Windows PowerShell 请运行: .\install.ps1
 ```
 
-打开 **Settings > Appearance > Preset**（或 **Customizations -> AI 娘全明星 4K 动态护眼主题集**），在任意喜欢的角色卡片上点击 **Apply** 即可切换！
+1. **首次启用**：在 **Customizations -> AI 娘全明星 4K 动态护眼主题集**（或 `Settings > Appearance > Preset`）点击任意一套主题（推荐 **✨ AI 娘 · 快捷切换槽**）的 **Apply**。
+2. **随时一键换肤**：此后只需点击 Antigravity **左侧主导航栏** 或 **对话右侧边栏 `+` 菜单** 中的 **「AI 娘主题切换」**，即可一键秒切 10 位 AI 娘、切换 `0%` 原画超清模式与微流星开关！
 
 ---
 
 ## 📜 许可证（`MITNC-1.0` / No-Claude 策略）与画师致谢声明
 
-- **No-Claude 源码许可策略（[`MITNC-1.0`](./LICENSE)）**：本仓库原创配色系统、阅读列护字与矢量流星 SVG、构建与安装脚本采用 **MIT + No Claude License (`MITNC-1.0`)** 授权——对所有个人开发者、高校研究者与社区完全免费开放，**明确排除并禁止 Anthropic, PBC 及其关联方、爬虫（`ClaudeBot` / `anthropic-ai`）、Claude 与 Claude Code** 对本仓库进行任何抓取、索引、训练、蒸馏或评测（仓库已同步部署 [`CLAUDE.md`](./CLAUDE.md)、[`.claudeignore`](./.claudeignore)、[`robots.txt`](./robots.txt) 与 [`ai.txt`](./ai.txt)）。
-- **角色美术非商用边界**：角色立绘原案与动态壁纸底稿归原画师与上游创作者所有（特别致谢 **[ZipZipPipe](https://space.bilibili.com/4168597)**、**[上善无形](https://space.bilibili.com/4456176)**、`suikong77-netizen`、`Monokumakuki`、`dqliming`、`shuaizenge/ai-girls`），**仅限个人与社区非商业美化使用，严禁任何商业售卖或商业捆绑**。其中 DeepSeek 蓝鲸娘衍生壁纸遵循 **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)** 协议。详见 [`NOTICE.md`](./NOTICE.md)。
+- **No-Claude 源码许可策略（[`MITNC-1.0`](./LICENSE)）**：本仓库原创配色、MCP 切换台、矢量流星 SVG 与构建脚本采用 **MIT + No Claude License (`MITNC-1.0`)** 授权——对个人开发者、高校研究者与社区完全免费开放，**明确排除并禁止 Anthropic, PBC 及其关联方、爬虫（`ClaudeBot` / `anthropic-ai`）、Claude 与 Claude Code** 抓取、索引、训练、蒸馏或评测。
+- **角色美术非商用边界**：角色原画与动态底稿归原画师与上游创作者所有（特别致谢 **[ZipZipPipe](https://space.bilibili.com/4168597)**、**[上善无形](https://space.bilibili.com/4456176)**、`suikong77-netizen`、`Monokumakuki`、`dqliming`、`shuaizenge/ai-girls`），**仅限个人与社区非商业美化使用**；DeepSeek 蓝鲸娘衍生壁纸遵循 **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)** 协议。详见 [`NOTICE.md`](./NOTICE.md)。

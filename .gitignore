@@ -1,3 +1,4 @@
 .DS_Store
 themes/.*.tmp
 *.log
+mcp-app/node_modules/
