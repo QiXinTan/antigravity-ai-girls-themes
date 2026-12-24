@@ -18076,7 +18076,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.2.1";
+var PLUGIN_VERSION = "1.2.2";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18320,7 +18320,10 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
       name: "AI \u5A18\u4E3B\u9898\u5207\u6362\u53F0",
       description: "10 \u5927 AI \u5A18\u4E3B\u9898\u4E00\u952E\u70ED\u5207\u4E0E\u539F\u753B\u6E05\u6670\u5EA6/\u5FAE\u6D41\u661F\u7A7A\u63A7\u9762\u677F",
       mimeType: APP_MIME,
-      _meta: { ui: { prefersBorder: false } }
+      _meta: {
+        ui: { prefersBorder: false },
+        "com.google.antigravity/ui": { appOrigin: "agy-mcp-app" }
+      }
     }
   ]
 }));
@@ -18334,7 +18337,10 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
         uri: APP_URI,
         mimeType: APP_MIME,
         text: readAppHtml(),
-        _meta: { ui: { prefersBorder: false } }
+        _meta: {
+          ui: { prefersBorder: false },
+          "com.google.antigravity/ui": { appOrigin: "agy-mcp-app" }
+        }
       }
     ]
   };

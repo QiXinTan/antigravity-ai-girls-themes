@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.2.1";
+const PLUGIN_VERSION = "1.2.2";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -277,7 +277,10 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
       name: "AI 娘主题切换台",
       description: "10 大 AI 娘主题一键热切与原画清晰度/微流星空控面板",
       mimeType: APP_MIME,
-      _meta: { ui: { prefersBorder: false } },
+      _meta: {
+        ui: { prefersBorder: false },
+        "com.google.antigravity/ui": { appOrigin: "agy-mcp-app" },
+      },
     },
   ],
 }));
@@ -292,7 +295,10 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
         uri: APP_URI,
         mimeType: APP_MIME,
         text: readAppHtml(),
-        _meta: { ui: { prefersBorder: false } },
+        _meta: {
+        ui: { prefersBorder: false },
+        "com.google.antigravity/ui": { appOrigin: "agy-mcp-app" },
+      },
       },
     ],
   };

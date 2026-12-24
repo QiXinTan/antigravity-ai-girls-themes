@@ -12,11 +12,11 @@ mkdir -p "${DEST_DIR}/mcp-app"
 cp -R "${SRC_DIR}/plugin.json" "${SRC_DIR}/mcp_config.json" "${SRC_DIR}/bin" \
       "${SRC_DIR}/README.md" "${SRC_DIR}/NOTICE.md" \
       "${SRC_DIR}/ASSETS.md" "${SRC_DIR}/LICENSE" "${SRC_DIR}/CLAUDE.md" \
-      "${SRC_DIR}/themes" "${SRC_DIR}/assets" \
+      "${SRC_DIR}/themes" "${SRC_DIR}/assets" "${SRC_DIR}/docs" \
       "${DEST_DIR}/"
 cp -R "${SRC_DIR}/mcp-app/dist" "${DEST_DIR}/mcp-app/dist"
 cp "${SRC_DIR}/.claudeignore" "${DEST_DIR}/.claudeignore" 2>/dev/null || true
 chmod +x "${DEST_DIR}/bin/theme-switcher-server" 2>/dev/null || true
 
-echo "✅ Installed AI-Girls 4K & Live Theme Pack v1.2.0 (+ 1-Click Sidebar Theme Switcher) to: ${DEST_DIR}"
+echo "✅ Installed AI-Girls 4K & Live Theme Pack v1.2.2 (+ Local Offline 1-Click Theme Switcher) to: ${DEST_DIR}"
 echo "👉 Click 'AI 娘主题切换' in the Left Sidebar or Side Pane '+' menu to hot-swap themes & clarity in 1 click!"
