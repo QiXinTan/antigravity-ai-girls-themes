@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.7.0";
+const PLUGIN_VERSION = "1.7.1";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -111,6 +111,52 @@ function saveState(st) {
   return next;
 }
 
+const VEIL_PALETTES = {
+  gemini:   { darkSheet: "#090A16", darkEdge: "#AFA2FF", lightSheet: "#FFFFFF", lightEdge: "#6D5CE8" },
+  aurora:   { darkSheet: "#070D1A", darkEdge: "#76D8FF", lightSheet: "#FFFFFF", lightEdge: "#2B6CB0" },
+  deepseek: { darkSheet: "#060C18", darkEdge: "#6EC4FF", lightSheet: "#FFFFFF", lightEdge: "#1E60C8" },
+  qwen:     { darkSheet: "#0A0B1E", darkEdge: "#A5AEFF", lightSheet: "#FFFFFF", lightEdge: "#554DD0" },
+  claude:   { darkSheet: "#100C0A", darkEdge: "#F4A278", lightSheet: "#FFFFFF", lightEdge: "#C0562E" },
+  gpt:      { darkSheet: "#07100E", darkEdge: "#6CE5BF", lightSheet: "#FFFFFF", lightEdge: "#0F7A5E" },
+  kimi:     { darkSheet: "#080B16", darkEdge: "#A6B8FF", lightSheet: "#FFFFFF", lightEdge: "#3E54C8" },
+  grok:     { darkSheet: "#0A090D", darkEdge: "#F5C469", lightSheet: "#FFFFFF", lightEdge: "#9E5E08" },
+};
+
+function renderDynamicVeilSvg(family, mode, veilPercent) {
+  const pal = VEIL_PALETTES[family] || VEIL_PALETTES.gemini;
+  const isLight = mode === "light";
+  const sheet = isLight ? pal.lightSheet : pal.darkSheet;
+  const edge = isLight ? pal.lightEdge : pal.darkEdge;
+  const t = Math.max(0.01, Math.min(1, veilPercent / 100));
+  const eLeft = ((isLight ? 0.13 : 0.22) * t).toFixed(3);
+  const pLeft = ((isLight ? 0.92 : 0.86) * t).toFixed(3);
+  const pMid = ((isLight ? 0.88 : 0.82) * t).toFixed(3);
+  const pRight = ((isLight ? 0.52 : 0.48) * t).toFixed(3);
+  const eRight = ((isLight ? 0.08 : 0.14) * t).toFixed(3);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="rv" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${edge}" stop-opacity="0" />
+      <stop offset="3%" stop-color="${edge}" stop-opacity="${eLeft}" />
+      <stop offset="6%" stop-color="${sheet}" stop-opacity="${pLeft}" />
+      <stop offset="78%" stop-color="${sheet}" stop-opacity="${pMid}" />
+      <stop offset="92%" stop-color="${sheet}" stop-opacity="${pRight}" />
+      <stop offset="97%" stop-color="${edge}" stop-opacity="${eRight}" />
+      <stop offset="100%" stop-color="${edge}" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1200" height="900" fill="url(#rv)" />
+</svg>\n`;
+}
+
+function writeTextAtomic(filePath, content) {
+  const dir = path.dirname(filePath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = path.join(dir, `.tmp.${path.basename(filePath)}.${process.pid}`);
+  fs.writeFileSync(tmp, content, "utf8");
+  fs.renameSync(tmp, filePath);
+}
+
 function buildThemePayload(tid, label, mode, seriesEntry, state) {
   const mdata = seriesEntry[mode];
   const useLive = seriesEntry.hasLive ? state.auroraLive : true;
@@ -124,7 +170,7 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
     wallpapers.chatColumn = {
       src: `assets/overlays/read-${seriesEntry.family}-${mode}.svg`,
       rendering: "auto",
-      opacity: Number((vp / 100).toFixed(2)),
+      opacity: Number((0.99 + vp * 0.0001).toFixed(4)),
     };
   }
   return {
@@ -147,7 +193,20 @@ function writeJsonAtomic(filePath, obj) {
 
 function applyStateToThemes(state) {
   const themesDir = path.join(PLUGIN_ROOT, "themes");
+  const overlaysDir = path.join(PLUGIN_ROOT, "assets", "overlays");
   const chosen = SERIES.find((s) => s.id === state.activeSeriesId) || SERIES[0];
+  const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
+
+  // Bake exact scaled stop-opacities directly into the reading-column SVG files on disk
+  // so Antigravity's data:image/svg+xml URI physically updates and repaints immediately on every slider drag!
+  if (vp > 0) {
+    for (const fam of Object.keys(VEIL_PALETTES)) {
+      for (const mode of ["dark", "light"]) {
+        const svgPath = path.join(overlaysDir, `read-${fam}-${mode}.svg`);
+        writeTextAtomic(svgPath, renderDynamicVeilSvg(fam, mode, vp));
+      }
+    }
+  }
 
   // 1. Always update the dedicated Quick Switch Slot (00-quick-switch-dark/light.json)
   for (const mode of ["dark", "light"]) {

@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/ext-apps";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.7.0" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.7.1" }, {});
 
 const uiState = {
   payload: null,
@@ -121,15 +121,20 @@ function render() {
   const dis = uiState.busy ? "disabled" : "";
   const effPreview = uiState.previewMode || uiState.hostTheme || "dark";
 
+  const curVeil = Number(uiState.liveVeil ?? st.veilPercent ?? 0);
   const renderCard = (s) => {
     const isSel = s.id === st.activeSeriesId;
     const img = resolvePreviewSrc(s.thumbKey, effPreview);
     const bgSw = effPreview === "light" ? s.lightBg : s.darkBg;
     const acSw = effPreview === "light" ? s.lightAccent : s.darkAccent;
+    const veilOverlay = isSel
+      ? `<div id="active-thumb-veil" class="thumb-veil ${effPreview === "light" ? "is-light" : ""}" style="--veil-alpha:${(curVeil / 100).toFixed(2)}"><div class="thumb-veil-lines"><span></span><span></span><span></span></div></div>`
+      : "";
     return `
       <button class="card ${isSel ? "selected" : ""}" data-series="${esc(s.id)}" ${dis}>
         <div class="thumb-wrap">
           <img class="thumb" src="${img}" alt="${esc(s.shortName)}" decoding="async" />
+          ${veilOverlay}
           ${s.hasLive ? `<span class="live-pill">LIVE</span>` : ""}
           ${
             isSel
@@ -254,6 +259,8 @@ function render() {
       uiState.liveVeil = v;
       veilValEl.textContent = `${v}%`;
       veilSlider.style.setProperty("--pct", `${v}%`);
+      const pvEl = root.querySelector("#active-thumb-veil");
+      if (pvEl) pvEl.style.setProperty("--veil-alpha", (v / 100).toFixed(2));
       if (uiState.veilDebounceTimer) clearTimeout(uiState.veilDebounceTimer);
       uiState.veilDebounceTimer = setTimeout(() => {
         syncVeilSlider(v, false);

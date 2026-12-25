@@ -1,4 +1,4 @@
-﻿# Windows PowerShell One-Click Installer for AI-Girls 4K AI-Restored Theme Pack v1.7.0
+﻿# Windows PowerShell One-Click Installer for AI-Girls 4K AI-Restored Theme Pack v1.7.1
 $ErrorActionPreference = "Stop"
 $SrcDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $DestRoot = Join-Path $env:USERPROFILE ".gemini\config\plugins"
@@ -16,5 +16,5 @@ if (Test-Path (Join-Path $SrcDir ".claudeignore")) {
     Copy-Item -Force (Join-Path $SrcDir ".claudeignore") (Join-Path $DestDir ".claudeignore")
 }
 
-Write-Host "Installed AI-Girls 4K AI-Restored Theme Pack v1.7.0 (15 Series · 32 Themes + 0-100% Wallpaper-Safe Veil Slider) to: $DestDir" -ForegroundColor Green
+Write-Host "Installed AI-Girls 4K AI-Restored Theme Pack v1.7.1 (15 Series · 32 Themes + Live Dynamic SVG Veil Slider) to: $DestDir" -ForegroundColor Green
 Write-Host "Open 'AI 娘主题切换' from the Left Sidebar or Side Pane '+' menu to switch characters in 1 click!" -ForegroundColor Cyan
