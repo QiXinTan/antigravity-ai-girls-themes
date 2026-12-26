@@ -3,9 +3,10 @@ import {
   applyDocumentTheme,
   applyHostStyleVariables,
 } from "@modelcontextprotocol/ext-apps";
+import { z } from "zod";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.7.1" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.8.0" }, {});
 
 const uiState = {
   payload: null,
@@ -14,10 +15,12 @@ const uiState = {
   toastTimer: null,
   hostTheme: "dark",
   previewMode: null, // null = follow hostTheme; "light" | "dark" = user override
-  liveVeil: null, // live slider value during drag
-  veilInFlight: false,
-  pendingVeil: null,
-  veilDebounceTimer: null,
+  liveWp: null,
+  liveVeil: null,
+  fxInFlight: false,
+  pendingFx: null,
+  fxTimer: null,
+  lightbox: null, // { seriesId, mode, preferLive, loading, zoomed, data, error }
 };
 
 function esc(s) {
@@ -26,6 +29,11 @@ function esc(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function fmtSize(bytes) {
+  if (!bytes) return "";
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
 }
 
 function showToast(msg) {
@@ -64,23 +72,28 @@ async function callTool(name, args = {}) {
   }
 }
 
-async function syncVeilSlider(targetPct, showDoneToast = false) {
-  uiState.pendingVeil = targetPct;
-  if (uiState.veilInFlight) return;
-  uiState.veilInFlight = true;
+async function syncFxSliders(patch, showDoneToast = false) {
+  uiState.pendingFx = { ...(uiState.pendingFx || {}), ...patch };
+  if (uiState.fxInFlight) return;
+  uiState.fxInFlight = true;
   try {
-    while (uiState.pendingVeil !== null) {
-      const nextVal = uiState.pendingVeil;
-      uiState.pendingVeil = null;
+    while (uiState.pendingFx !== null) {
+      const nextPatch = uiState.pendingFx;
+      uiState.pendingFx = null;
       if (uiState.payload?.state) {
-        uiState.payload.state.veilPercent = nextVal;
+        if (typeof nextPatch.wallpaperPercent === "number") {
+          uiState.payload.state.wallpaperPercent = nextPatch.wallpaperPercent;
+        }
+        if (typeof nextPatch.veilPercent === "number") {
+          uiState.payload.state.veilPercent = nextPatch.veilPercent;
+        }
       }
       const res = await app.callServerTool({
         name: "update_clarity_fx",
-        arguments: { veilPercent: nextVal },
+        arguments: nextPatch,
       });
       const sc = res?.structuredContent;
-      if (sc && sc.ok !== false && uiState.pendingVeil === null) {
+      if (sc && sc.ok !== false && uiState.pendingFx === null) {
         uiState.payload = sc;
         if (showDoneToast && sc.toast) {
           showToast(sc.toast);
@@ -89,16 +102,115 @@ async function syncVeilSlider(targetPct, showDoneToast = false) {
       }
     }
   } catch (err) {
-    showToast(`护字纱更新失败：${err?.message || err}`);
+    showToast(`参数更新失败：${err?.message || err}`);
     render();
   } finally {
-    uiState.veilInFlight = false;
+    uiState.fxInFlight = false;
+  }
+}
+
+async function openOriginalLightbox(seriesId, mode, preferLive = false) {
+  uiState.lightbox = {
+    seriesId,
+    mode,
+    preferLive,
+    loading: true,
+    zoomed: false,
+    data: null,
+    error: null,
+  };
+  render();
+  try {
+    const res = await app.callServerTool({
+      name: "get_full_wallpaper",
+      arguments: { seriesId, mode, preferLive },
+    });
+    const sc = res?.structuredContent;
+    if (!uiState.lightbox || uiState.lightbox.seriesId !== seriesId || uiState.lightbox.mode !== mode) {
+      return;
+    }
+    if (!sc || sc.ok === false) {
+      uiState.lightbox.loading = false;
+      uiState.lightbox.error = sc?.error || "加载 4K 原图失败";
+    } else {
+      uiState.lightbox.loading = false;
+      uiState.lightbox.data = sc;
+    }
+  } catch (err) {
+    if (uiState.lightbox) {
+      uiState.lightbox.loading = false;
+      uiState.lightbox.error = err?.message || String(err);
+    }
+  }
+  render();
+}
+
+async function openFileInAuxPane(fileUri) {
+  if (!fileUri) return;
+  try {
+    const result = await app.request(
+      {
+        method: "com.google.antigravity/toggle-aux-pane",
+        params: { tabType: "fileView", uri: fileUri },
+      },
+      z.object({ isError: z.boolean().optional() }).passthrough()
+    );
+    if (result?.isError) {
+      showToast("当前为全屏视图，请直接在灯箱点击画面 1:1 放大查看原图");
+      render();
+    } else {
+      showToast("已在右侧边栏打开 4K 原图文件");
+      render();
+    }
+  } catch {
+    showToast("请直接点击画面 1:1 放大检视 4K 原图细节");
+    render();
   }
 }
 
 function resolvePreviewSrc(thumbKey, mode) {
   const bucket = PREVIEWS?.[mode] || PREVIEWS?.dark || PREVIEWS || {};
   return bucket[thumbKey] || PREVIEWS?.dark?.[thumbKey] || PREVIEWS?.[thumbKey] || "";
+}
+
+function renderLightboxHtml(lb) {
+  if (!lb) return "";
+  const d = lb.data;
+  const title = d?.label || "正在读取 4K 原图…";
+  const dimText = d
+    ? `${d.width} × ${d.height}${d.isLive ? " LIVE" : " 4K"} · ${fmtSize(d.bytes)}`
+    : "读取中…";
+  return `
+    <div class="lb-backdrop" id="lb-backdrop" role="dialog" aria-modal="true" aria-label="4K 原图查看器">
+      <div class="lb-bar">
+        <div class="lb-meta">
+          <span class="lb-title">${esc(title)}</span>
+          <span class="lb-badge">${esc(dimText)}</span>
+        </div>
+        <div class="lb-actions">
+          <button class="lb-btn ${lb.mode === "light" ? "active" : ""}" data-lb-mode="light">浅色原图</button>
+          <button class="lb-btn ${lb.mode === "dark" ? "active" : ""}" data-lb-mode="dark">深色原图</button>
+          ${
+            d?.hasLive
+              ? `<button class="lb-btn ${lb.preferLive ? "active" : ""}" data-lb-live="toggle">${lb.preferLive ? "切 4K 静图" : "看 Live 动图"}</button>`
+              : ""
+          }
+          <button class="lb-btn ${lb.zoomed ? "active" : ""}" data-lb-zoom="toggle">${lb.zoomed ? "适应窗口" : "1:1 看细节"}</button>
+          ${d?.fileUri ? `<button class="lb-btn" data-lb-file="${esc(d.fileUri)}">侧栏打开文件</button>` : ""}
+          <button class="lb-btn primary" data-lb-apply="${esc(lb.seriesId)}">应用此主题</button>
+          <button class="lb-btn" data-lb-close="1">关闭 (Esc)</button>
+        </div>
+      </div>
+      <div class="lb-stage ${lb.zoomed ? "zoomed" : ""}" id="lb-stage">
+        ${
+          lb.loading
+            ? `<div class="lb-loading">正在加载完整 4K 原图…</div>`
+            : lb.error
+              ? `<div class="lb-loading">${esc(lb.error)}</div>`
+              : `<img class="lb-img" id="lb-img" src="${d.dataUrl}" alt="${esc(title)}" title="${lb.zoomed ? "点击还原适应窗口" : "点击 1:1 放大检视细节"}" />`
+        }
+      </div>
+    </div>`;
 }
 
 function render() {
@@ -120,20 +232,23 @@ function render() {
   const active = p.series.find((s) => s.id === st.activeSeriesId) || p.series[0];
   const dis = uiState.busy ? "disabled" : "";
   const effPreview = uiState.previewMode || uiState.hostTheme || "dark";
-
+  const curWp = Number(uiState.liveWp ?? st.wallpaperPercent ?? 100);
   const curVeil = Number(uiState.liveVeil ?? st.veilPercent ?? 0);
+  const wpFillPct = ((curWp - 20) / 80) * 100;
+
   const renderCard = (s) => {
     const isSel = s.id === st.activeSeriesId;
     const img = resolvePreviewSrc(s.thumbKey, effPreview);
     const bgSw = effPreview === "light" ? s.lightBg : s.darkBg;
     const acSw = effPreview === "light" ? s.lightAccent : s.darkAccent;
+    const thumbStyle = isSel ? `style="opacity:${(curWp / 100).toFixed(2)}"` : "";
     const veilOverlay = isSel
-      ? `<div id="active-thumb-veil" class="thumb-veil ${effPreview === "light" ? "is-light" : ""}" style="--veil-alpha:${(curVeil / 100).toFixed(2)}"><div class="thumb-veil-lines"><span></span><span></span><span></span></div></div>`
+      ? `<div id="active-thumb-veil" class="thumb-veil" style="--veil-alpha:${(curVeil / 100).toFixed(2)}"></div>`
       : "";
     return `
-      <button class="card ${isSel ? "selected" : ""}" data-series="${esc(s.id)}" ${dis}>
-        <div class="thumb-wrap">
-          <img class="thumb" src="${img}" alt="${esc(s.shortName)}" decoding="async" />
+      <div class="card ${isSel ? "selected" : ""} ${uiState.busy ? "busy" : ""}" role="button" tabindex="0" data-series="${esc(s.id)}">
+        <div class="thumb-wrap" style="--card-bg-base:${esc(bgSw)}">
+          <img class="thumb" ${isSel ? 'id="active-thumb-img"' : ""} ${thumbStyle} src="${img}" alt="${esc(s.shortName)}" decoding="async" />
           ${veilOverlay}
           ${s.hasLive ? `<span class="live-pill">LIVE</span>` : ""}
           ${
@@ -141,6 +256,10 @@ function render() {
               ? `<span class="active-pill"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.2 5 8.7 9.5 3.5"/></svg>当前</span>`
               : ""
           }
+          <button type="button" class="orig-btn" data-view-orig="${esc(s.id)}" title="查看完整 4K 原图与 1:1 细节">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 2 14 2 14 6"/><polyline points="6 14 2 14 2 10"/><line x1="14" y1="2" x2="9.5" y2="6.5"/><line x1="2" y1="14" x2="6.5" y2="9.5"/></svg>
+            原图
+          </button>
         </div>
         <div class="card-body">
           <div class="card-title">
@@ -152,7 +271,7 @@ function render() {
           </div>
           <div class="card-desc">${esc(s.subtitle)}</div>
         </div>
-      </button>`;
+      </div>`;
   };
 
   const chibiList = p.series.filter((s) => s.isChibi);
@@ -189,37 +308,55 @@ function render() {
       </div>
 
       <div class="controls">
-        <div class="ctrl-group" title="仅在左侧文字阅读区叠加羽化衬底（0% 为原画直出；右侧壁纸人物区域始终 0% 零遮挡、绝不伤画质）">
+        <div class="ctrl-group" title="调节壁纸人物浓度（20%–100%，100% 为最鲜明 4K 效果；系统内置高对比度会额外淡化壁纸，建议在外观设置保持默认 Contrast）">
+          <span class="ctrl-caption">壁纸</span>
+          <div class="slider-box">
+            <input
+              id="wp-slider"
+              class="range-input"
+              type="range"
+              min="20"
+              max="100"
+              step="5"
+              value="${curWp}"
+              style="--pct:${wpFillPct.toFixed(1)}%"
+              aria-label="壁纸浓度"
+            />
+            <span id="wp-val" class="range-val">${curWp}%</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group" title="同色系平滑羽化阅读护字纱（0%–100%，无竖纹无色差，在文字重叠人物边缘时柔和护字）">
           <span class="ctrl-caption">文字纱</span>
           <div class="slider-box">
             <input
               id="veil-slider"
-              class="veil-range"
+              class="range-input"
               type="range"
               min="0"
               max="100"
               step="5"
-              value="${Number(uiState.liveVeil ?? st.veilPercent ?? 0)}"
-              style="--pct:${Number(uiState.liveVeil ?? st.veilPercent ?? 0)}%"
-              aria-label="左侧文字区护字底纱浓度"
+              value="${curVeil}"
+              style="--pct:${curVeil}%"
+              aria-label="文字护字纱浓度"
             />
-            <span id="veil-val" class="veil-val">${Number(uiState.liveVeil ?? st.veilPercent ?? 0)}%</span>
+            <span id="veil-val" class="range-val">${curVeil}%</span>
           </div>
         </div>
 
         <div class="ctrl-group">
           <span class="ctrl-caption">极光</span>
           <div class="seg" role="group" aria-label="极光星湖模式">
-            <button class="${st.auroraLive ? "active" : ""}" data-aurora="true" ${dis} title="极光星湖使用 20fps 视频超分动态壁纸">动态</button>
-            <button class="${!st.auroraLive ? "active" : ""}" data-aurora="false" ${dis} title="极光星湖使用 4K 静态原画壁纸">静态</button>
+            <button class="${st.auroraLive ? "active" : ""}" data-aurora="true" ${dis}>动态</button>
+            <button class="${!st.auroraLive ? "active" : ""}" data-aurora="false" ${dis}>静态</button>
           </div>
         </div>
 
         <div class="ctrl-group">
           <span class="ctrl-caption">范围</span>
           <div class="seg" role="group" aria-label="切换范围">
-            <button class="${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis} title="点击卡片即刻热切当前正在使用的任意本插件主题">全局热切</button>
-            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis} title="仅更新快捷切换槽预设，保留 30 套独立角色预设">仅快捷槽</button>
+            <button class="${st.syncAllActive ? "active" : ""}" data-sync="true" ${dis}>全局热切</button>
+            <button class="${!st.syncAllActive ? "active" : ""}" data-sync="false" ${dis}>仅快捷槽</button>
           </div>
         </div>
 
@@ -238,19 +375,61 @@ function render() {
     ${sectionsHtml}
 
     <div class="footer-note">
-      <span>点击任意卡片即时换肤。若当前为系统默认主题，首次请先在 Settings → Appearance → Preset 选用任一本插件主题。</span>
-      <span>建议保持默认 Contrast（关闭 Strong 高对比雾幕）以展现最佳 4K 锐度。</span>
+      <span>点击卡片即时换肤，点击右下角「原图」可全屏检视 4K 完整原画（支持 1:1 放大）。</span>
+      <span>若壁纸偏淡，请确保 Settings → Appearance → Contrast 保持默认（勿开启 Strong）。</span>
     </div>
 
+    ${renderLightboxHtml(uiState.lightbox)}
     ${uiState.toast ? `<div class="toast">${esc(uiState.toast)}</div>` : ""}
   `;
 
-  root.querySelectorAll("[data-series]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      callTool("quick_apply_character", { seriesId: btn.getAttribute("data-series") });
+  // Card apply clicks
+  root.querySelectorAll("[data-series]").forEach((card) => {
+    const activate = () => {
+      if (uiState.busy) return;
+      callTool("quick_apply_character", { seriesId: card.getAttribute("data-series") });
+    };
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
     });
   });
 
+  // View 4K original button clicks (stopPropagation so it doesn't switch theme!)
+  root.querySelectorAll("[data-view-orig]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const sid = btn.getAttribute("data-view-orig");
+      openOriginalLightbox(sid, effPreview, false);
+    });
+  });
+
+  // Wallpaper prominence slider (20%–100%)
+  const wpSlider = root.querySelector("#wp-slider");
+  const wpValEl = root.querySelector("#wp-val");
+  if (wpSlider && wpValEl) {
+    wpSlider.addEventListener("input", () => {
+      const v = Number(wpSlider.value);
+      uiState.liveWp = v;
+      wpValEl.textContent = `${v}%`;
+      wpSlider.style.setProperty("--pct", `${(((v - 20) / 80) * 100).toFixed(1)}%`);
+      const imgEl = root.querySelector("#active-thumb-img");
+      if (imgEl) imgEl.style.opacity = (v / 100).toFixed(2);
+      if (uiState.fxTimer) clearTimeout(uiState.fxTimer);
+      uiState.fxTimer = setTimeout(() => syncFxSliders({ wallpaperPercent: v }, false), 110);
+    });
+    wpSlider.addEventListener("change", () => {
+      const v = Number(wpSlider.value);
+      uiState.liveWp = null;
+      if (uiState.fxTimer) { clearTimeout(uiState.fxTimer); uiState.fxTimer = null; }
+      syncFxSliders({ wallpaperPercent: v }, true);
+    });
+  }
+
+  // Uniform text-veil slider (0%–100%)
   const veilSlider = root.querySelector("#veil-slider");
   const veilValEl = root.querySelector("#veil-val");
   if (veilSlider && veilValEl) {
@@ -261,37 +440,28 @@ function render() {
       veilSlider.style.setProperty("--pct", `${v}%`);
       const pvEl = root.querySelector("#active-thumb-veil");
       if (pvEl) pvEl.style.setProperty("--veil-alpha", (v / 100).toFixed(2));
-      if (uiState.veilDebounceTimer) clearTimeout(uiState.veilDebounceTimer);
-      uiState.veilDebounceTimer = setTimeout(() => {
-        syncVeilSlider(v, false);
-      }, 110);
+      if (uiState.fxTimer) clearTimeout(uiState.fxTimer);
+      uiState.fxTimer = setTimeout(() => syncFxSliders({ veilPercent: v }, false), 110);
     });
     veilSlider.addEventListener("change", () => {
       const v = Number(veilSlider.value);
       uiState.liveVeil = null;
-      if (uiState.veilDebounceTimer) {
-        clearTimeout(uiState.veilDebounceTimer);
-        uiState.veilDebounceTimer = null;
-      }
-      syncVeilSlider(v, true);
+      if (uiState.fxTimer) { clearTimeout(uiState.fxTimer); uiState.fxTimer = null; }
+      syncFxSliders({ veilPercent: v }, true);
     });
   }
 
   root.querySelectorAll("[data-aurora]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const val = btn.getAttribute("data-aurora") === "true";
-      if (val !== st.auroraLive) {
-        callTool("update_clarity_fx", { auroraLive: val });
-      }
+      if (val !== st.auroraLive) callTool("update_clarity_fx", { auroraLive: val });
     });
   });
 
   root.querySelectorAll("[data-sync]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const val = btn.getAttribute("data-sync") === "true";
-      if (val !== st.syncAllActive) {
-        callTool("update_clarity_fx", { syncAllActive: val });
-      }
+      if (val !== st.syncAllActive) callTool("update_clarity_fx", { syncAllActive: val });
     });
   });
 
@@ -306,7 +476,67 @@ function render() {
   if (resetBtn) {
     resetBtn.addEventListener("click", () => callTool("reset_all_presets", {}));
   }
+
+  // Lightbox bindings
+  if (uiState.lightbox) {
+    const closeLb = () => { uiState.lightbox = null; render(); };
+    const bd = root.querySelector("#lb-backdrop");
+    if (bd) {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd || e.target.id === "lb-stage") closeLb();
+      });
+    }
+    const closeBtn = root.querySelector("[data-lb-close]");
+    if (closeBtn) closeBtn.addEventListener("click", closeLb);
+
+    root.querySelectorAll("[data-lb-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.getAttribute("data-lb-mode");
+        if (m !== uiState.lightbox.mode) {
+          openOriginalLightbox(uiState.lightbox.seriesId, m, uiState.lightbox.preferLive);
+        }
+      });
+    });
+
+    const liveBtn = root.querySelector("[data-lb-live]");
+    if (liveBtn) {
+      liveBtn.addEventListener("click", () => {
+        openOriginalLightbox(uiState.lightbox.seriesId, uiState.lightbox.mode, !uiState.lightbox.preferLive);
+      });
+    }
+
+    const toggleZoom = () => {
+      if (!uiState.lightbox) return;
+      uiState.lightbox.zoomed = !uiState.lightbox.zoomed;
+      render();
+    };
+    const zoomBtn = root.querySelector("[data-lb-zoom]");
+    if (zoomBtn) zoomBtn.addEventListener("click", toggleZoom);
+    const lbImg = root.querySelector("#lb-img");
+    if (lbImg) lbImg.addEventListener("click", toggleZoom);
+
+    const fileBtn = root.querySelector("[data-lb-file]");
+    if (fileBtn) {
+      fileBtn.addEventListener("click", () => openFileInAuxPane(fileBtn.getAttribute("data-lb-file")));
+    }
+
+    const applyBtn = root.querySelector("[data-lb-apply]");
+    if (applyBtn) {
+      applyBtn.addEventListener("click", () => {
+        const sid = applyBtn.getAttribute("data-lb-apply");
+        uiState.lightbox = null;
+        callTool("quick_apply_character", { seriesId: sid });
+      });
+    }
+  }
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && uiState.lightbox) {
+    uiState.lightbox = null;
+    render();
+  }
+});
 
 app.ontoolinput = () => render();
 app.ontoolresult = (res) => ingest(res?.structuredContent);

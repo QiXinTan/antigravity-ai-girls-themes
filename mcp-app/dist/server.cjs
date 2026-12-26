@@ -7254,6 +7254,7 @@ var require_dist = __commonJS({
 // src/server.mjs
 var import_node_fs = __toESM(require("node:fs"), 1);
 var import_node_path = __toESM(require("node:path"), 1);
+var import_node_url = require("node:url");
 
 // node_modules/zod/v4/core/util.js
 var util_exports = {};
@@ -18581,7 +18582,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.7.1";
+var PLUGIN_VERSION = "1.8.0";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18634,11 +18635,12 @@ var SERIES = catalog_default.series;
 var SERIES_IDS = SERIES.map((s) => s.id);
 var DEFAULT_STATE = {
   activeSeriesId: "01-gemini-starsea",
+  wallpaperPercent: 100,
+  // 20..100 wallpaper opacity / prominence (100 = max vivid 4K!)
   veilPercent: 0,
-  // 0..100 continuous reading-column veil opacity (0 = 0% raw 4K straight out; right-side character is ALWAYS 0% untouched!)
+  // 0..100 smooth band-free reading-column veil (0 = raw 4K straight out!)
   auroraLive: true,
   syncAllActive: true,
-  // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
   updatedAt: null
 };
 function normalizeVeilPercent(raw) {
@@ -18649,6 +18651,12 @@ function normalizeVeilPercent(raw) {
   if (raw?.clarityTier === "read") return 75;
   return 0;
 }
+function normalizeWallpaperPercent(raw) {
+  if (typeof raw?.wallpaperPercent === "number" && Number.isFinite(raw.wallpaperPercent)) {
+    return Math.max(20, Math.min(100, Math.round(raw.wallpaperPercent)));
+  }
+  return 100;
+}
 function loadState() {
   try {
     if (!import_node_fs.default.existsSync(STATE_PATH)) return { ...DEFAULT_STATE };
@@ -18656,6 +18664,7 @@ function loadState() {
     const mappedId = LEGACY_SERIES_MAP[raw?.activeSeriesId] || raw?.activeSeriesId;
     return {
       activeSeriesId: SERIES_IDS.includes(mappedId) ? mappedId : DEFAULT_STATE.activeSeriesId,
+      wallpaperPercent: normalizeWallpaperPercent(raw),
       veilPercent: normalizeVeilPercent(raw),
       auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
       syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
@@ -18673,37 +18682,31 @@ function saveState(st) {
   import_node_fs.default.renameSync(tmp, STATE_PATH);
   return next;
 }
-var VEIL_PALETTES = {
-  gemini: { darkSheet: "#090A16", darkEdge: "#AFA2FF", lightSheet: "#FFFFFF", lightEdge: "#6D5CE8" },
-  aurora: { darkSheet: "#070D1A", darkEdge: "#76D8FF", lightSheet: "#FFFFFF", lightEdge: "#2B6CB0" },
-  deepseek: { darkSheet: "#060C18", darkEdge: "#6EC4FF", lightSheet: "#FFFFFF", lightEdge: "#1E60C8" },
-  qwen: { darkSheet: "#0A0B1E", darkEdge: "#A5AEFF", lightSheet: "#FFFFFF", lightEdge: "#554DD0" },
-  claude: { darkSheet: "#100C0A", darkEdge: "#F4A278", lightSheet: "#FFFFFF", lightEdge: "#C0562E" },
-  gpt: { darkSheet: "#07100E", darkEdge: "#6CE5BF", lightSheet: "#FFFFFF", lightEdge: "#0F7A5E" },
-  kimi: { darkSheet: "#080B16", darkEdge: "#A6B8FF", lightSheet: "#FFFFFF", lightEdge: "#3E54C8" },
-  grok: { darkSheet: "#0A090D", darkEdge: "#F5C469", lightSheet: "#FFFFFF", lightEdge: "#9E5E08" }
+var VEIL_BG_COLORS = {
+  gemini: { dark: "#15172B", light: "#F4F2F4" },
+  aurora: { dark: "#131D33", light: "#EDF1F7" },
+  deepseek: { dark: "#0E192E", light: "#EEF4FA" },
+  qwen: { dark: "#171938", light: "#F3F2F7" },
+  claude: { dark: "#201A17", light: "#F6F1E9" },
+  gpt: { dark: "#111F1C", light: "#EFF6F3" },
+  kimi: { dark: "#14192B", light: "#F2F4F8" },
+  grok: { dark: "#17161B", light: "#F5F3EC" }
 };
-function renderDynamicVeilSvg(family, mode, veilPercent) {
-  const pal = VEIL_PALETTES[family] || VEIL_PALETTES.gemini;
-  const isLight = mode === "light";
-  const sheet = isLight ? pal.lightSheet : pal.darkSheet;
-  const edge = isLight ? pal.lightEdge : pal.darkEdge;
+function renderUniformVeilSvg(bgHex, veilPercent) {
   const t = Math.max(0.01, Math.min(1, veilPercent / 100));
-  const eLeft = ((isLight ? 0.13 : 0.22) * t).toFixed(3);
-  const pLeft = ((isLight ? 0.92 : 0.86) * t).toFixed(3);
-  const pMid = ((isLight ? 0.88 : 0.82) * t).toFixed(3);
-  const pRight = ((isLight ? 0.52 : 0.48) * t).toFixed(3);
-  const eRight = ((isLight ? 0.08 : 0.14) * t).toFixed(3);
+  const s1 = (0.45 * t).toFixed(3);
+  const s2 = (0.86 * t).toFixed(3);
+  const s3 = (0.86 * t).toFixed(3);
+  const s4 = (0.48 * t).toFixed(3);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="none">
   <defs>
     <linearGradient id="rv" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${edge}" stop-opacity="0" />
-      <stop offset="3%" stop-color="${edge}" stop-opacity="${eLeft}" />
-      <stop offset="6%" stop-color="${sheet}" stop-opacity="${pLeft}" />
-      <stop offset="78%" stop-color="${sheet}" stop-opacity="${pMid}" />
-      <stop offset="92%" stop-color="${sheet}" stop-opacity="${pRight}" />
-      <stop offset="97%" stop-color="${edge}" stop-opacity="${eRight}" />
-      <stop offset="100%" stop-color="${edge}" stop-opacity="0" />
+      <stop offset="0%" stop-color="${bgHex}" stop-opacity="0" />
+      <stop offset="14%" stop-color="${bgHex}" stop-opacity="${s1}" />
+      <stop offset="28%" stop-color="${bgHex}" stop-opacity="${s2}" />
+      <stop offset="72%" stop-color="${bgHex}" stop-opacity="${s3}" />
+      <stop offset="88%" stop-color="${bgHex}" stop-opacity="${s4}" />
+      <stop offset="100%" stop-color="${bgHex}" stop-opacity="0" />
     </linearGradient>
   </defs>
   <rect x="0" y="0" width="1200" height="900" fill="url(#rv)" />
@@ -18717,13 +18720,18 @@ function writeTextAtomic(filePath, content) {
   import_node_fs.default.writeFileSync(tmp, content, "utf8");
   import_node_fs.default.renameSync(tmp, filePath);
 }
+function writeJsonAtomic(filePath, obj) {
+  writeTextAtomic(filePath, JSON.stringify(obj, null, 2) + "\n");
+}
 function buildThemePayload(tid, label, mode, seriesEntry, state) {
   const mdata = seriesEntry[mode];
   const useLive = seriesEntry.hasLive ? state.auroraLive : true;
   const chatSrc = useLive ? mdata.chat : mdata.staticAlt || mdata.chat;
+  const wpPct = Math.max(20, Math.min(100, Math.round(Number(state.wallpaperPercent) || 100)));
+  const wpOp = Number((wpPct / 100).toFixed(2));
   const wallpapers = {
-    home: { src: mdata.home, rendering: "auto", opacity: 1 },
-    chat: { src: chatSrc, rendering: "auto", opacity: 1 }
+    home: { src: mdata.home, rendering: "auto", opacity: wpOp },
+    chat: { src: chatSrc, rendering: "auto", opacity: wpOp }
   };
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
   if (vp > 0) {
@@ -18742,23 +18750,17 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
     wallpapers
   };
 }
-function writeJsonAtomic(filePath, obj) {
-  const dir = import_node_path.default.dirname(filePath);
-  import_node_fs.default.mkdirSync(dir, { recursive: true });
-  const tmp = import_node_path.default.join(dir, `.tmp.${import_node_path.default.basename(filePath)}.${process.pid}`);
-  import_node_fs.default.writeFileSync(tmp, JSON.stringify(obj, null, 2) + "\n", "utf8");
-  import_node_fs.default.renameSync(tmp, filePath);
-}
 function applyStateToThemes(state) {
   const themesDir = import_node_path.default.join(PLUGIN_ROOT, "themes");
   const overlaysDir = import_node_path.default.join(PLUGIN_ROOT, "assets", "overlays");
   const chosen = SERIES.find((s) => s.id === state.activeSeriesId) || SERIES[0];
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
   if (vp > 0) {
-    for (const fam of Object.keys(VEIL_PALETTES)) {
+    for (const [fam, cols] of Object.entries(VEIL_BG_COLORS)) {
       for (const mode of ["dark", "light"]) {
+        const exactHex = state.syncAllActive && chosen.family === fam ? chosen[mode].seeds.background : cols[mode];
         const svgPath = import_node_path.default.join(overlaysDir, `read-${fam}-${mode}.svg`);
-        writeTextAtomic(svgPath, renderDynamicVeilSvg(fam, mode, vp));
+        writeTextAtomic(svgPath, renderUniformVeilSvg(exactHex, vp));
       }
     }
   }
@@ -18785,6 +18787,30 @@ function applyStateToThemes(state) {
     }
   } catch {
   }
+}
+function parseWebpDimensions(buf) {
+  if (!buf || buf.length < 30 || buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") {
+    return { width: 3840, height: 2160, animated: false };
+  }
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X" && buf.length >= 30) {
+    const flags = buf[20];
+    const width = 1 + (buf[24] | buf[25] << 8 | buf[26] << 16);
+    const height = 1 + (buf[27] | buf[28] << 8 | buf[29] << 16);
+    return { width, height, animated: Boolean(flags & 2) };
+  }
+  if (chunk === "VP8 " && buf.length >= 30) {
+    const width = buf.readUInt16LE(26) & 16383;
+    const height = buf.readUInt16LE(28) & 16383;
+    return { width, height, animated: false };
+  }
+  if (chunk === "VP8L" && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21);
+    const width = (bits & 16383) + 1;
+    const height = (bits >> 14 & 16383) + 1;
+    return { width, height, animated: false };
+  }
+  return { width: 3840, height: 2160, animated: false };
 }
 function buildClientPayload(state) {
   return {
@@ -18820,7 +18846,7 @@ var TOOLS = [
   {
     name: "open_theme_switcher",
     title: "AI \u5A18\u4E3B\u9898\u5207\u6362",
-    description: "\u6253\u5F00\u300CAI \u5A18\u5168\u660E\u661F \xB7 \u4E00\u952E\u4E3B\u9898\u5207\u6362\u53F0\u300D\u53EF\u89C6\u5316\u9762\u677F\uFF08\u5E38\u9A7B\u4E8E\u5DE6\u4FA7\u4E3B\u5BFC\u822A\u680F\u4E0E\u53F3\u4FA7 + \u9762\u677F\uFF09\uFF0C\u4E00\u952E\u70ED\u5207 15 \u6B3E AI \u5A18 4K \u8D85\u5206\u4E3B\u9898\uFF08\u542B Q\u7248\u840C\u56E2\u4E13\u533A\uFF1AGemini Q\u7248\u732B\u732B / DeepSeek Q\u7248\u5403\u5927\u767D\u996D / Qwen Q\u7248\u5343\u95EE\u56E2 / Kimi Q\u7248\u6708\u534E\u56E2\uFF09\u3001\u5207\u6362 0% \u65E0\u906E\u7F69\u539F\u753B\u76F4\u51FA\u6216\u62A4\u5B57\u5E95\u7EB1\u3001\u5F00\u5173\u6781\u5149\u98D8\u53D1\u52A8\u6001\u6548\u679C\u3002",
+    description: "\u6253\u5F00\u300CAI \u5A18\u5168\u660E\u661F \xB7 \u4E00\u952E\u4E3B\u9898\u5207\u6362\u53F0\u300D\u53EF\u89C6\u5316\u9762\u677F\uFF08\u5E38\u9A7B\u4E8E\u5DE6\u4FA7\u4E3B\u5BFC\u822A\u680F\u4E0E\u53F3\u4FA7 + \u9762\u677F\uFF09\uFF0C\u4E00\u952E\u70ED\u5207 15 \u6B3E AI \u5A18 4K \u8D85\u5206\u4E0E Q \u7248\u840C\u56E2\u4E3B\u9898\u3001\u53CC\u6ED1\u8F68\u65E0\u6781\u8C03\u8282\u58C1\u7EB8\u6D53\u5EA6\u4E0E\u5747\u5300\u6587\u5B57\u62A4\u5B57\u7EB1\u3001\u5E76\u652F\u6301\u4EFB\u610F\u5361\u7247\u4E00\u952E\u67E5\u770B 4K \u539F\u56FE\u4E0E 1:1 \u7EC6\u8282\u653E\u5927\u3002",
     inputSchema: {
       type: "object",
       properties: {
@@ -18861,8 +18887,24 @@ var TOOLS = [
   {
     name: "get_switcher_state",
     title: "\u8BFB\u53D6\u4E3B\u9898\u5207\u6362\u53F0\u72B6\u6001",
-    description: "\u4F9B\u5207\u6362\u53F0\u524D\u7AEF\u8BFB\u53D6\u5F53\u524D\u6FC0\u6D3B\u7684 AI \u5A18\u89D2\u8272\u3001\u6E05\u6670\u5EA6\u906E\u7F69\u6321\u4F4D\u4E0E\u52A8\u6548\u5F00\u5173\u3002",
+    description: "\u4F9B\u5207\u6362\u53F0\u524D\u7AEF\u8BFB\u53D6\u5F53\u524D\u6FC0\u6D3B\u7684 AI \u5A18\u89D2\u8272\u3001\u58C1\u7EB8\u6D53\u5EA6\u3001\u6587\u5B57\u62A4\u5B57\u7EB1\u4E0E\u52A8\u6548\u5F00\u5173\u3002",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  {
+    name: "get_full_wallpaper",
+    title: "\u8BFB\u53D6 4K \u5B8C\u6574\u539F\u56FE",
+    description: "\u4F9B\u5207\u6362\u53F0\u524D\u7AEF\u6309\u9700\u8BFB\u53D6\u6307\u5B9A\u89D2\u8272\u7CFB\u5217\u7684 4K \u5B8C\u6574\u539F\u56FE\uFF08\u6DF1\u8272/\u6D45\u8272\u6216 Live \u52A8\u6001\u539F\u56FE\uFF09\uFF0C\u7528\u4E8E\u706F\u7BB1\u5168\u5C4F\u4E0E 1:1 \u7EC6\u8282\u68C0\u89C6\u3002",
+    inputSchema: {
+      type: "object",
+      properties: {
+        seriesId: { type: "string", enum: SERIES_IDS },
+        mode: { type: "string", enum: ["dark", "light"] },
+        preferLive: { type: "boolean" }
+      },
+      required: ["seriesId"],
+      additionalProperties: false
+    },
     _meta: { ui: { visibility: ["app"] } }
   },
   {
@@ -18882,11 +18924,12 @@ var TOOLS = [
   },
   {
     name: "update_clarity_fx",
-    title: "\u65E0\u6781\u8C03\u8282\u6587\u5B57\u533A\u62A4\u5B57\u5E95\u7EB1\u4E0E\u6781\u5149 Live \u52A8\u6548",
-    description: "\u4F9B\u5207\u6362\u53F0\u6ED1\u8F68 0%-100% \u65E0\u6781\u8C03\u8282\u5DE6\u4FA7\u6587\u5B57\u533A\u62A4\u5B57\u5E95\u7EB1\u6D53\u5EA6\uFF080% \u4E3A\u539F\u753B\u76F4\u51FA\uFF0C\u53F3\u4FA7\u58C1\u7EB8\u4EBA\u7269\u59CB\u7EC8 0% \u96F6\u906E\u6321\uFF09\uFF0C\u4EE5\u53CA\u5207\u6362\u6781\u5149\u52A8\u6001/4K\u9759\u6001\u6A21\u5F0F\u3002",
+    title: "\u65E0\u6781\u8C03\u8282\u58C1\u7EB8\u6D53\u5EA6\u3001\u5747\u5300\u6587\u5B57\u7EB1\u4E0E\u6781\u5149 Live \u52A8\u6548",
+    description: "\u4F9B\u5207\u6362\u53F0\u53CC\u6ED1\u8F68\u65E0\u6781\u8C03\u8282\u58C1\u7EB8\u6D53\u5EA6\uFF0820%-100%\uFF09\u4E0E\u540C\u8272\u7CFB\u5747\u5300\u7FBD\u5316\u6587\u5B57\u7EB1\uFF080%-100%\uFF09\uFF0C\u4EE5\u53CA\u5207\u6362\u6781\u5149\u52A8\u6001/4K\u9759\u6001\u6A21\u5F0F\u3002",
     inputSchema: {
       type: "object",
       properties: {
+        wallpaperPercent: { type: "number", minimum: 20, maximum: 100 },
         veilPercent: { type: "number", minimum: 0, maximum: 100 },
         clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
         auroraLive: { type: "boolean" },
@@ -18913,7 +18956,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     {
       uri: APP_URI,
       name: "AI \u5A18\u4E3B\u9898\u5207\u6362\u53F0",
-      description: "15 \u5927 AI \u5A18\u4E3B\u9898\uFF08\u542B 4 \u6B3E Q \u7248\u840C\u56E2\uFF09\u4E00\u952E\u70ED\u5207\u4E0E\u539F\u753B\u6E05\u6670\u5EA6/\u6781\u5149\u52A8\u6001\u4E3B\u63A7\u9762\u677F",
+      description: "15 \u5927 AI \u5A18\u4E3B\u9898\uFF08\u542B 4 \u6B3E Q \u7248\u840C\u56E2\uFF09\u4E00\u952E\u70ED\u5207\u3001\u53CC\u6ED1\u8F68\u8C03\u5149\u4E0E 4K \u539F\u56FE\u68C0\u89C6\u9762\u677F",
       mimeType: APP_MIME,
       _meta: {
         ui: { prefersBorder: false },
@@ -18958,7 +19001,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [
           {
             type: "text",
-            text: `\u5DF2\u6253\u5F00\u300CAI \u5A18\u4E3B\u9898\u5207\u6362\u53F0\u300D\uFF08v${PLUGIN_VERSION}\uFF09\u3002\u5F53\u524D\u89D2\u8272\uFF1A${chosen.label}\uFF1B\u6587\u5B57\u62A4\u5B57\u7EB1\uFF1A${st.veilPercent}%\uFF08\u53F3\u4FA7\u4EBA\u7269\u96F6\u906E\u6321\uFF09\uFF1B\u6781\u5149\u6A21\u5F0F\uFF1A${st.auroraLive ? "Live \u52A8\u6001" : "4K \u9759\u6001"}\u3002`
+            text: `\u5DF2\u6253\u5F00\u300CAI \u5A18\u4E3B\u9898\u5207\u6362\u53F0\u300D\uFF08v${PLUGIN_VERSION}\uFF09\u3002\u5F53\u524D\u89D2\u8272\uFF1A${chosen.label}\uFF1B\u58C1\u7EB8\u6D53\u5EA6\uFF1A${st.wallpaperPercent}%\uFF1B\u6587\u5B57\u62A4\u5B57\u7EB1\uFF1A${st.veilPercent}%\uFF1B\u6781\u5149\u6A21\u5F0F\uFF1A${st.auroraLive ? "Live \u52A8\u6001" : "4K \u9759\u6001"}\u3002`
           }
         ],
         structuredContent: payload
@@ -18968,6 +19011,38 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       return {
         content: [{ type: "text", text: "ok" }],
         structuredContent: buildClientPayload(st)
+      };
+    }
+    if (name === "get_full_wallpaper") {
+      const target = SERIES.find((s) => s.id === args.seriesId);
+      if (!target) throw new Error(`\u672A\u77E5\u89D2\u8272\u7CFB\u5217: ${args.seriesId}`);
+      const mode = args.mode === "light" ? "light" : "dark";
+      const mdata = target[mode];
+      const useLive = Boolean(target.hasLive && args.preferLive);
+      const relSrc = useLive ? mdata.chat : mdata.staticAlt || mdata.home;
+      const absPath = import_node_path.default.resolve(PLUGIN_ROOT, relSrc);
+      if (!absPath.startsWith(PLUGIN_ROOT) || !import_node_fs.default.existsSync(absPath)) {
+        throw new Error(`\u627E\u4E0D\u5230\u539F\u56FE\u6587\u4EF6: ${relSrc}`);
+      }
+      const buf = import_node_fs.default.readFileSync(absPath);
+      const dim = parseWebpDimensions(buf);
+      return {
+        content: [{ type: "text", text: `${target.label} (${mode}, ${dim.width}x${dim.height})` }],
+        structuredContent: {
+          ok: true,
+          seriesId: target.id,
+          label: target.label,
+          shortName: target.shortName,
+          mode,
+          hasLive: Boolean(target.hasLive),
+          isLive: useLive,
+          relSrc,
+          fileUri: (0, import_node_url.pathToFileURL)(absPath).href,
+          width: dim.width,
+          height: dim.height,
+          bytes: buf.length,
+          dataUrl: `data:image/webp;base64,${buf.toString("base64")}`
+        }
       };
     }
     if (name === "quick_apply_character") {
@@ -18990,6 +19065,9 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       };
     }
     if (name === "update_clarity_fx") {
+      if (typeof args.wallpaperPercent === "number" && Number.isFinite(args.wallpaperPercent)) {
+        st.wallpaperPercent = Math.max(20, Math.min(100, Math.round(args.wallpaperPercent)));
+      }
       if (typeof args.veilPercent === "number" && Number.isFinite(args.veilPercent)) {
         st.veilPercent = Math.max(0, Math.min(100, Math.round(args.veilPercent)));
       } else if (["pure", "veil", "read"].includes(args.clarityTier)) {
@@ -19003,12 +19081,12 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       }
       st = saveState(st);
       applyStateToThemes(st);
-      const tierLabel = st.veilPercent === 0 ? "\u539F\u753B 0% \u76F4\u51FA" : `\u62A4\u5B57\u7EB1 ${st.veilPercent}%`;
+      const veilTxt = st.veilPercent === 0 ? "0% \u539F\u753B\u76F4\u51FA" : `${st.veilPercent}%`;
       return {
-        content: [{ type: "text", text: `\u5DF2\u66F4\u65B0\u6587\u5B57\u62A4\u5B57\u7EB1\u4E0E\u52A8\u6548\uFF1A${tierLabel}` }],
+        content: [{ type: "text", text: `\u5DF2\u66F4\u65B0\u58C1\u7EB8 ${st.wallpaperPercent}% \xB7 \u6587\u5B57\u7EB1 ${veilTxt}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `\u5DF2\u5E94\u7528\uFF1A${tierLabel}\uFF08\u4EBA\u7269\u96F6\u906E\u6321\uFF09 \xB7 \u6781\u5149${st.auroraLive ? "\u52A8\u6001" : "\u9759\u6001"}`
+          toast: `\u58C1\u7EB8 ${st.wallpaperPercent}% \xB7 \u6587\u5B57\u7EB1 ${veilTxt}`
         }
       };
     }

@@ -18,5 +18,5 @@ cp -R "${SRC_DIR}/mcp-app/dist" "${DEST_DIR}/mcp-app/dist"
 cp "${SRC_DIR}/.claudeignore" "${DEST_DIR}/.claudeignore" 2>/dev/null || true
 chmod +x "${DEST_DIR}/bin/theme-switcher-server" 2>/dev/null || true
 
-echo "✅ Installed AI-Girls 4K AI-Restored Theme Pack v1.7.1 (15 Series · 32 Themes + Live Dynamic SVG Veil Slider) to: ${DEST_DIR}"
+echo "✅ Installed AI-Girls 4K AI-Restored Theme Pack v1.8.0 (15 Series · 32 Themes + Dual Sliders + 4K Original Viewer) to: ${DEST_DIR}"
 echo "👉 Click 'AI 娘主题切换' in the Left Sidebar or Side Pane '+' menu to hot-swap themes & clarity in 1 click!"

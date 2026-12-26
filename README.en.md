@@ -2,17 +2,17 @@
 
 [简体中文](./README.md) · [License: MITNC-1.0 (No-Claude)](./LICENSE) · [Attribution & Acknowledgments (NOTICE)](./NOTICE.md) · [Assets Inventory](./ASSETS.md)
 
-A **True 4K AI-Studio-Redrawn & Super-Resolved (`3840×2160` near-lossless `<= 4 MiB`) · Q-Version Chibi Mochi Collection · 0%–100% Wallpaper-Safe Draggable Text-Veil Slider · Seamless Left-Sidebar Eye-Care Continuity · Built-in 1-Click Sidebar Theme Switcher Suite** (`v1.7.0` · full **32 / 32 themes** capacity) for **Google Antigravity**.  
+A **True 4K AI-Studio-Redrawn & Super-Resolved (`3840×2160` near-lossless `<= 4 MiB`) · Q-Version Chibi Mochi Collection · Dual Sliders (Wallpaper Intensity `20%–100%` + Uniform Text Veil `0%–100%`) · On-Demand 4K Original Lightbox (`1:1` Zoom) · Built-in 1-Click Sidebar Theme Switcher Suite** (`v1.8.0` · full **32 / 32 themes** capacity) for **Google Antigravity**.  
 Includes **15 signature series (32 paired Dark + Light themes)**: a dedicated **4-card Q-Version Chibi Mochi Row** (**Gemini Chibi Catgirl**, **DeepSeek Chibi Whale-Maid Eating White Rice**, **Qwen Chibi Brocade**, and **Kimi Chibi Moon**) alongside **11 full-proportion flagship series** (**Gemini × 3**, **DeepSeek × 3**, **Qwen**, **Claude**, **ChatGPT**, **Kimi**, and **Grok**).
 
 ![AI-Girls All-Stars 15-Series Showcase](./docs/themes-showcase.webp)
 
 ---
 
-## ⚡ Highlights in v1.7.0
+## ⚡ Highlights in v1.8.0
 
-- **Smooth `0%–100%` Draggable Text-Veil Slider (Zero Damage to Right-Side Wallpaper Art)**: Drag seamlessly from `0%` (default pure raw 4K) to `100%` to add a feathered reading cushion strictly behind the left prose/code column (`wallpapers.chatColumn`), keeping the right `76%–100%` character zone at **`0%` opacity** so the 4K artwork is never dimmed or fogged.
-- **4-Card Q-Version Chibi Mochi Section + 11 Full-Proportion Flagship Series (`32/32` Themes)**: Instant `< 100 ms` hot-swapping from the Left Sidebar or Side Pane `+` menu (`AI 娘主题切换`), complete with `640×400` Retina Dark & Light previews.
+- **Dual Smooth Sliders (`壁纸 20%–100%` + Uniform Stripe-Free `文字纱 0%–100%`) & Rich-Light Mastering**: Pre-compensated midtone depth & skin-safe chroma vibrancy across all 15 Light-mode 4K wallpapers so characters stay crisp and vivid even under Antigravity's chat-surface readability blend, paired with spotless uniform left-side backgrounds and seamless same-tone reading veils (zero vertical stripes!).
+- **Full 4K Original Artwork Lightbox (`原图` Button on Every Card)**: Inspect any uncropped `3840×2160` (or Live) artwork directly inside the Switcher with Dark/Light toggling, `1:1` native-pixel zoom, side-pane file opening, and 1-click Apply.
 
 ---
 

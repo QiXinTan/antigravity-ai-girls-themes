@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.7.1";
+const PLUGIN_VERSION = "1.8.0";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -70,9 +70,10 @@ const SERIES_IDS = SERIES.map((s) => s.id);
 
 const DEFAULT_STATE = {
   activeSeriesId: "01-gemini-starsea",
-  veilPercent: 0, // 0..100 continuous reading-column veil opacity (0 = 0% raw 4K straight out; right-side character is ALWAYS 0% untouched!)
+  wallpaperPercent: 100, // 20..100 wallpaper opacity / prominence (100 = max vivid 4K!)
+  veilPercent: 0, // 0..100 smooth band-free reading-column veil (0 = raw 4K straight out!)
   auroraLive: true,
-  syncAllActive: true, // true = hot-swaps ALL active plugin presets immediately without visiting Settings!
+  syncAllActive: true,
   updatedAt: null,
 };
 
@@ -85,6 +86,13 @@ function normalizeVeilPercent(raw) {
   return 0;
 }
 
+function normalizeWallpaperPercent(raw) {
+  if (typeof raw?.wallpaperPercent === "number" && Number.isFinite(raw.wallpaperPercent)) {
+    return Math.max(20, Math.min(100, Math.round(raw.wallpaperPercent)));
+  }
+  return 100;
+}
+
 function loadState() {
   try {
     if (!fs.existsSync(STATE_PATH)) return { ...DEFAULT_STATE };
@@ -92,6 +100,7 @@ function loadState() {
     const mappedId = LEGACY_SERIES_MAP[raw?.activeSeriesId] || raw?.activeSeriesId;
     return {
       activeSeriesId: SERIES_IDS.includes(mappedId) ? mappedId : DEFAULT_STATE.activeSeriesId,
+      wallpaperPercent: normalizeWallpaperPercent(raw),
       veilPercent: normalizeVeilPercent(raw),
       auroraLive: typeof raw?.auroraLive === "boolean" ? raw.auroraLive : DEFAULT_STATE.auroraLive,
       syncAllActive: typeof raw?.syncAllActive === "boolean" ? raw.syncAllActive : DEFAULT_STATE.syncAllActive,
@@ -111,38 +120,33 @@ function saveState(st) {
   return next;
 }
 
-const VEIL_PALETTES = {
-  gemini:   { darkSheet: "#090A16", darkEdge: "#AFA2FF", lightSheet: "#FFFFFF", lightEdge: "#6D5CE8" },
-  aurora:   { darkSheet: "#070D1A", darkEdge: "#76D8FF", lightSheet: "#FFFFFF", lightEdge: "#2B6CB0" },
-  deepseek: { darkSheet: "#060C18", darkEdge: "#6EC4FF", lightSheet: "#FFFFFF", lightEdge: "#1E60C8" },
-  qwen:     { darkSheet: "#0A0B1E", darkEdge: "#A5AEFF", lightSheet: "#FFFFFF", lightEdge: "#554DD0" },
-  claude:   { darkSheet: "#100C0A", darkEdge: "#F4A278", lightSheet: "#FFFFFF", lightEdge: "#C0562E" },
-  gpt:      { darkSheet: "#07100E", darkEdge: "#6CE5BF", lightSheet: "#FFFFFF", lightEdge: "#0F7A5E" },
-  kimi:     { darkSheet: "#080B16", darkEdge: "#A6B8FF", lightSheet: "#FFFFFF", lightEdge: "#3E54C8" },
-  grok:     { darkSheet: "#0A090D", darkEdge: "#F5C469", lightSheet: "#FFFFFF", lightEdge: "#9E5E08" },
+// Exact seeds.background colors per family — ZERO vertical stripes, ZERO uneven white jumps!
+const VEIL_BG_COLORS = {
+  gemini:   { dark: "#15172B", light: "#F4F2F4" },
+  aurora:   { dark: "#131D33", light: "#EDF1F7" },
+  deepseek: { dark: "#0E192E", light: "#EEF4FA" },
+  qwen:     { dark: "#171938", light: "#F3F2F7" },
+  claude:   { dark: "#201A17", light: "#F6F1E9" },
+  gpt:      { dark: "#111F1C", light: "#EFF6F3" },
+  kimi:     { dark: "#14192B", light: "#F2F4F8" },
+  grok:     { dark: "#17161B", light: "#F5F3EC" },
 };
 
-function renderDynamicVeilSvg(family, mode, veilPercent) {
-  const pal = VEIL_PALETTES[family] || VEIL_PALETTES.gemini;
-  const isLight = mode === "light";
-  const sheet = isLight ? pal.lightSheet : pal.darkSheet;
-  const edge = isLight ? pal.lightEdge : pal.darkEdge;
+function renderUniformVeilSvg(bgHex, veilPercent) {
   const t = Math.max(0.01, Math.min(1, veilPercent / 100));
-  const eLeft = ((isLight ? 0.13 : 0.22) * t).toFixed(3);
-  const pLeft = ((isLight ? 0.92 : 0.86) * t).toFixed(3);
-  const pMid = ((isLight ? 0.88 : 0.82) * t).toFixed(3);
-  const pRight = ((isLight ? 0.52 : 0.48) * t).toFixed(3);
-  const eRight = ((isLight ? 0.08 : 0.14) * t).toFixed(3);
+  const s1 = (0.45 * t).toFixed(3);
+  const s2 = (0.86 * t).toFixed(3);
+  const s3 = (0.86 * t).toFixed(3);
+  const s4 = (0.48 * t).toFixed(3);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="none">
   <defs>
     <linearGradient id="rv" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${edge}" stop-opacity="0" />
-      <stop offset="3%" stop-color="${edge}" stop-opacity="${eLeft}" />
-      <stop offset="6%" stop-color="${sheet}" stop-opacity="${pLeft}" />
-      <stop offset="78%" stop-color="${sheet}" stop-opacity="${pMid}" />
-      <stop offset="92%" stop-color="${sheet}" stop-opacity="${pRight}" />
-      <stop offset="97%" stop-color="${edge}" stop-opacity="${eRight}" />
-      <stop offset="100%" stop-color="${edge}" stop-opacity="0" />
+      <stop offset="0%" stop-color="${bgHex}" stop-opacity="0" />
+      <stop offset="14%" stop-color="${bgHex}" stop-opacity="${s1}" />
+      <stop offset="28%" stop-color="${bgHex}" stop-opacity="${s2}" />
+      <stop offset="72%" stop-color="${bgHex}" stop-opacity="${s3}" />
+      <stop offset="88%" stop-color="${bgHex}" stop-opacity="${s4}" />
+      <stop offset="100%" stop-color="${bgHex}" stop-opacity="0" />
     </linearGradient>
   </defs>
   <rect x="0" y="0" width="1200" height="900" fill="url(#rv)" />
@@ -157,13 +161,19 @@ function writeTextAtomic(filePath, content) {
   fs.renameSync(tmp, filePath);
 }
 
+function writeJsonAtomic(filePath, obj) {
+  writeTextAtomic(filePath, JSON.stringify(obj, null, 2) + "\n");
+}
+
 function buildThemePayload(tid, label, mode, seriesEntry, state) {
   const mdata = seriesEntry[mode];
   const useLive = seriesEntry.hasLive ? state.auroraLive : true;
   const chatSrc = useLive ? mdata.chat : (mdata.staticAlt || mdata.chat);
+  const wpPct = Math.max(20, Math.min(100, Math.round(Number(state.wallpaperPercent) || 100)));
+  const wpOp = Number((wpPct / 100).toFixed(2));
   const wallpapers = {
-    home: { src: mdata.home, rendering: "auto", opacity: 1 },
-    chat: { src: chatSrc, rendering: "auto", opacity: 1 },
+    home: { src: mdata.home, rendering: "auto", opacity: wpOp },
+    chat: { src: chatSrc, rendering: "auto", opacity: wpOp },
   };
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
   if (vp > 0) {
@@ -183,42 +193,32 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
   };
 }
 
-function writeJsonAtomic(filePath, obj) {
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmp = path.join(dir, `.tmp.${path.basename(filePath)}.${process.pid}`);
-  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2) + "\n", "utf8");
-  fs.renameSync(tmp, filePath);
-}
-
 function applyStateToThemes(state) {
   const themesDir = path.join(PLUGIN_ROOT, "themes");
   const overlaysDir = path.join(PLUGIN_ROOT, "assets", "overlays");
   const chosen = SERIES.find((s) => s.id === state.activeSeriesId) || SERIES[0];
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
 
-  // Bake exact scaled stop-opacities directly into the reading-column SVG files on disk
-  // so Antigravity's data:image/svg+xml URI physically updates and repaints immediately on every slider drag!
   if (vp > 0) {
-    for (const fam of Object.keys(VEIL_PALETTES)) {
+    for (const [fam, cols] of Object.entries(VEIL_BG_COLORS)) {
       for (const mode of ["dark", "light"]) {
+        // Use the chosen series's exact background hex when syncing active family so ΔRGB === 0!
+        const exactHex =
+          state.syncAllActive && chosen.family === fam
+            ? chosen[mode].seeds.background
+            : cols[mode];
         const svgPath = path.join(overlaysDir, `read-${fam}-${mode}.svg`);
-        writeTextAtomic(svgPath, renderDynamicVeilSvg(fam, mode, vp));
+        writeTextAtomic(svgPath, renderUniformVeilSvg(exactHex, vp));
       }
     }
   }
 
-  // 1. Always update the dedicated Quick Switch Slot (00-quick-switch-dark/light.json)
   for (const mode of ["dark", "light"]) {
     const tid = `00-quick-switch-${mode}`;
     const obj = buildThemePayload(tid, QUICK_SLOT_LABEL, mode, chosen, state);
     writeJsonAtomic(path.join(themesDir, `${tid}.json`), obj);
   }
 
-  // 2. Update 01..10 presets:
-  //    - If syncAllActive === true: mirror chosen character's visual skin into every preset slot (preserving each preset's id & label!)
-  //      so WHICHEVER theme preset the user currently has enabled in AGY hot-swaps LIVE in <100ms without opening Settings!
-  //    - If syncAllActive === false: restore each of 01..10 to its own character while applying global clarityTier / meteors / auroraLive!
   for (const s of SERIES) {
     const targetSeries = state.syncAllActive ? chosen : s;
     for (const mode of ["dark", "light"]) {
@@ -228,7 +228,6 @@ function applyStateToThemes(state) {
     }
   }
 
-  // Trigger Antigravity's fsnotify plugin watcher so updated theme definitions stream to the UI immediately
   try {
     const manifestPath = path.join(PLUGIN_ROOT, "plugin.json");
     if (fs.existsSync(manifestPath)) {
@@ -240,6 +239,32 @@ function applyStateToThemes(state) {
   } catch {
     // ignore manifest touch error
   }
+}
+
+// Parse exact pixel dimensions from a WebP header (VP8X / VP8L / VP8) with zero external dependencies
+function parseWebpDimensions(buf) {
+  if (!buf || buf.length < 30 || buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") {
+    return { width: 3840, height: 2160, animated: false };
+  }
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X" && buf.length >= 30) {
+    const flags = buf[20];
+    const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+    const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    return { width, height, animated: Boolean(flags & 0x02) };
+  }
+  if (chunk === "VP8 " && buf.length >= 30) {
+    const width = buf.readUInt16LE(26) & 0x3fff;
+    const height = buf.readUInt16LE(28) & 0x3fff;
+    return { width, height, animated: false };
+  }
+  if (chunk === "VP8L" && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21);
+    const width = (bits & 0x3fff) + 1;
+    const height = ((bits >> 14) & 0x3fff) + 1;
+    return { width, height, animated: false };
+  }
+  return { width: 3840, height: 2160, animated: false };
 }
 
 function buildClientPayload(state) {
@@ -279,7 +304,7 @@ const TOOLS = [
     name: "open_theme_switcher",
     title: "AI 娘主题切换",
     description:
-      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（常驻于左侧主导航栏与右侧 + 面板），一键热切 15 款 AI 娘 4K 超分主题（含 Q版萌团专区：Gemini Q版猫猫 / DeepSeek Q版吃大白饭 / Qwen Q版千问团 / Kimi Q版月华团）、切换 0% 无遮罩原画直出或护字底纱、开关极光飘发动态效果。",
+      "打开「AI 娘全明星 · 一键主题切换台」可视化面板（常驻于左侧主导航栏与右侧 + 面板），一键热切 15 款 AI 娘 4K 超分与 Q 版萌团主题、双滑轨无极调节壁纸浓度与均匀文字护字纱、并支持任意卡片一键查看 4K 原图与 1:1 细节放大。",
     inputSchema: {
       type: "object",
       properties: {
@@ -320,8 +345,24 @@ const TOOLS = [
   {
     name: "get_switcher_state",
     title: "读取主题切换台状态",
-    description: "供切换台前端读取当前激活的 AI 娘角色、清晰度遮罩挡位与动效开关。",
+    description: "供切换台前端读取当前激活的 AI 娘角色、壁纸浓度、文字护字纱与动效开关。",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+  },
+  {
+    name: "get_full_wallpaper",
+    title: "读取 4K 完整原图",
+    description: "供切换台前端按需读取指定角色系列的 4K 完整原图（深色/浅色或 Live 动态原图），用于灯箱全屏与 1:1 细节检视。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        seriesId: { type: "string", enum: SERIES_IDS },
+        mode: { type: "string", enum: ["dark", "light"] },
+        preferLive: { type: "boolean" },
+      },
+      required: ["seriesId"],
+      additionalProperties: false,
+    },
     _meta: { ui: { visibility: ["app"] } },
   },
   {
@@ -341,11 +382,12 @@ const TOOLS = [
   },
   {
     name: "update_clarity_fx",
-    title: "无极调节文字区护字底纱与极光 Live 动效",
-    description: "供切换台滑轨 0%-100% 无极调节左侧文字区护字底纱浓度（0% 为原画直出，右侧壁纸人物始终 0% 零遮挡），以及切换极光动态/4K静态模式。",
+    title: "无极调节壁纸浓度、均匀文字纱与极光 Live 动效",
+    description: "供切换台双滑轨无极调节壁纸浓度（20%-100%）与同色系均匀羽化文字纱（0%-100%），以及切换极光动态/4K静态模式。",
     inputSchema: {
       type: "object",
       properties: {
+        wallpaperPercent: { type: "number", minimum: 20, maximum: 100 },
         veilPercent: { type: "number", minimum: 0, maximum: 100 },
         clarityTier: { type: "string", enum: ["pure", "veil", "read"] },
         auroraLive: { type: "boolean" },
@@ -374,7 +416,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     {
       uri: APP_URI,
       name: "AI 娘主题切换台",
-      description: "15 大 AI 娘主题（含 4 款 Q 版萌团）一键热切与原画清晰度/极光动态主控面板",
+      description: "15 大 AI 娘主题（含 4 款 Q 版萌团）一键热切、双滑轨调光与 4K 原图检视面板",
       mimeType: APP_MIME,
       _meta: {
         ui: { prefersBorder: false },
@@ -424,7 +466,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         content: [
           {
             type: "text",
-            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；文字护字纱：${st.veilPercent}%（右侧人物零遮挡）；极光模式：${st.auroraLive ? "Live 动态" : "4K 静态"}。`,
+            text: `已打开「AI 娘主题切换台」（v${PLUGIN_VERSION}）。当前角色：${chosen.label}；壁纸浓度：${st.wallpaperPercent}%；文字护字纱：${st.veilPercent}%；极光模式：${st.auroraLive ? "Live 动态" : "4K 静态"}。`,
           },
         ],
         structuredContent: payload,
@@ -435,6 +477,39 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       return {
         content: [{ type: "text", text: "ok" }],
         structuredContent: buildClientPayload(st),
+      };
+    }
+
+    if (name === "get_full_wallpaper") {
+      const target = SERIES.find((s) => s.id === args.seriesId);
+      if (!target) throw new Error(`未知角色系列: ${args.seriesId}`);
+      const mode = args.mode === "light" ? "light" : "dark";
+      const mdata = target[mode];
+      const useLive = Boolean(target.hasLive && args.preferLive);
+      const relSrc = useLive ? mdata.chat : (mdata.staticAlt || mdata.home);
+      const absPath = path.resolve(PLUGIN_ROOT, relSrc);
+      if (!absPath.startsWith(PLUGIN_ROOT) || !fs.existsSync(absPath)) {
+        throw new Error(`找不到原图文件: ${relSrc}`);
+      }
+      const buf = fs.readFileSync(absPath);
+      const dim = parseWebpDimensions(buf);
+      return {
+        content: [{ type: "text", text: `${target.label} (${mode}, ${dim.width}x${dim.height})` }],
+        structuredContent: {
+          ok: true,
+          seriesId: target.id,
+          label: target.label,
+          shortName: target.shortName,
+          mode,
+          hasLive: Boolean(target.hasLive),
+          isLive: useLive,
+          relSrc,
+          fileUri: pathToFileURL(absPath).href,
+          width: dim.width,
+          height: dim.height,
+          bytes: buf.length,
+          dataUrl: `data:image/webp;base64,${buf.toString("base64")}`,
+        },
       };
     }
 
@@ -461,6 +536,9 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     }
 
     if (name === "update_clarity_fx") {
+      if (typeof args.wallpaperPercent === "number" && Number.isFinite(args.wallpaperPercent)) {
+        st.wallpaperPercent = Math.max(20, Math.min(100, Math.round(args.wallpaperPercent)));
+      }
       if (typeof args.veilPercent === "number" && Number.isFinite(args.veilPercent)) {
         st.veilPercent = Math.max(0, Math.min(100, Math.round(args.veilPercent)));
       } else if (["pure", "veil", "read"].includes(args.clarityTier)) {
@@ -474,12 +552,12 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       }
       st = saveState(st);
       applyStateToThemes(st);
-      const tierLabel = st.veilPercent === 0 ? "原画 0% 直出" : `护字纱 ${st.veilPercent}%`;
+      const veilTxt = st.veilPercent === 0 ? "0% 原画直出" : `${st.veilPercent}%`;
       return {
-        content: [{ type: "text", text: `已更新文字护字纱与动效：${tierLabel}` }],
+        content: [{ type: "text", text: `已更新壁纸 ${st.wallpaperPercent}% · 文字纱 ${veilTxt}` }],
         structuredContent: {
           ...buildClientPayload(st),
-          toast: `已应用：${tierLabel}（人物零遮挡） · 极光${st.auroraLive ? "动态" : "静态"}`,
+          toast: `壁纸 ${st.wallpaperPercent}% · 文字纱 ${veilTxt}`,
         },
       };
     }
