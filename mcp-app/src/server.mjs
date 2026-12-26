@@ -12,7 +12,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import CATALOG from "./catalog.json" with { type: "json" };
 
-const PLUGIN_VERSION = "1.8.0";
+const PLUGIN_VERSION = "1.8.1";
 const APP_URI = "ui://ai-girls-themes/switcher.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const QUICK_SLOT_LABEL = "✨ AI 娘 · 快捷切换槽";
@@ -120,18 +120,6 @@ function saveState(st) {
   return next;
 }
 
-// Exact seeds.background colors per family — ZERO vertical stripes, ZERO uneven white jumps!
-const VEIL_BG_COLORS = {
-  gemini:   { dark: "#15172B", light: "#F4F2F4" },
-  aurora:   { dark: "#131D33", light: "#EDF1F7" },
-  deepseek: { dark: "#0E192E", light: "#EEF4FA" },
-  qwen:     { dark: "#171938", light: "#F3F2F7" },
-  claude:   { dark: "#201A17", light: "#F6F1E9" },
-  gpt:      { dark: "#111F1C", light: "#EFF6F3" },
-  kimi:     { dark: "#14192B", light: "#F2F4F8" },
-  grok:     { dark: "#17161B", light: "#F5F3EC" },
-};
-
 function renderUniformVeilSvg(bgHex, veilPercent) {
   const t = Math.max(0.01, Math.min(1, veilPercent / 100));
   const s1 = (0.45 * t).toFixed(3);
@@ -178,7 +166,7 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
   if (vp > 0) {
     wallpapers.chatColumn = {
-      src: `assets/overlays/read-${seriesEntry.family}-${mode}.svg`,
+      src: `assets/overlays/read-${seriesEntry.id}-${mode}.svg`,
       rendering: "auto",
       opacity: Number((0.99 + vp * 0.0001).toFixed(4)),
     };
@@ -200,14 +188,10 @@ function applyStateToThemes(state) {
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
 
   if (vp > 0) {
-    for (const [fam, cols] of Object.entries(VEIL_BG_COLORS)) {
+    for (const s of SERIES) {
       for (const mode of ["dark", "light"]) {
-        // Use the chosen series's exact background hex when syncing active family so ΔRGB === 0!
-        const exactHex =
-          state.syncAllActive && chosen.family === fam
-            ? chosen[mode].seeds.background
-            : cols[mode];
-        const svgPath = path.join(overlaysDir, `read-${fam}-${mode}.svg`);
+        const exactHex = state.syncAllActive ? chosen[mode].seeds.background : s[mode].seeds.background;
+        const svgPath = path.join(overlaysDir, `read-${s.id}-${mode}.svg`);
         writeTextAtomic(svgPath, renderUniformVeilSvg(exactHex, vp));
       }
     }
@@ -488,7 +472,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       const useLive = Boolean(target.hasLive && args.preferLive);
       const relSrc = useLive ? mdata.chat : (mdata.staticAlt || mdata.home);
       const absPath = path.resolve(PLUGIN_ROOT, relSrc);
-      if (!absPath.startsWith(PLUGIN_ROOT) || !fs.existsSync(absPath)) {
+      const rootPrefix = PLUGIN_ROOT.endsWith(path.sep) ? PLUGIN_ROOT : PLUGIN_ROOT + path.sep;
+      if (!absPath.startsWith(rootPrefix) || !fs.existsSync(absPath)) {
         throw new Error(`找不到原图文件: ${relSrc}`);
       }
       const buf = fs.readFileSync(absPath);

@@ -2,17 +2,18 @@
 
 [简体中文](./README.md) · [License: MITNC-1.0 (No-Claude)](./LICENSE) · [Attribution & Acknowledgments (NOTICE)](./NOTICE.md) · [Assets Inventory](./ASSETS.md)
 
-A **True 4K AI-Studio-Redrawn & Super-Resolved (`3840×2160` near-lossless `<= 4 MiB`) · Q-Version Chibi Mochi Collection · Dual Sliders (Wallpaper Intensity `20%–100%` + Uniform Text Veil `0%–100%`) · On-Demand 4K Original Lightbox (`1:1` Zoom) · Built-in 1-Click Sidebar Theme Switcher Suite** (`v1.8.0` · full **32 / 32 themes** capacity) for **Google Antigravity**.  
+A **True 4K AI-Studio-Redrawn & Super-Resolved (`3840×2160` near-lossless `<= 4 MiB`) · Q-Version Chibi Mochi Collection · Dual Sliders (Wallpaper Intensity `20%–100%` + Uniform Text Veil `0%–100%`) · On-Demand 4K Original Lightbox (`1:1` Zoom) · Built-in 1-Click Sidebar Theme Switcher Suite** (`v1.8.1` · full **32 / 32 themes** capacity) for **Google Antigravity**.  
 Includes **15 signature series (32 paired Dark + Light themes)**: a dedicated **4-card Q-Version Chibi Mochi Row** (**Gemini Chibi Catgirl**, **DeepSeek Chibi Whale-Maid Eating White Rice**, **Qwen Chibi Brocade**, and **Kimi Chibi Moon**) alongside **11 full-proportion flagship series** (**Gemini × 3**, **DeepSeek × 3**, **Qwen**, **Claude**, **ChatGPT**, **Kimi**, and **Grok**).
 
 ![AI-Girls All-Stars 15-Series Showcase](./docs/themes-showcase.webp)
 
 ---
 
-## ⚡ Highlights in v1.8.0
+## ⚡ Highlights in v1.8.1
 
-- **Dual Smooth Sliders (`壁纸 20%–100%` + Uniform Stripe-Free `文字纱 0%–100%`) & Rich-Light Mastering**: Pre-compensated midtone depth & skin-safe chroma vibrancy across all 15 Light-mode 4K wallpapers so characters stay crisp and vivid even under Antigravity's chat-surface readability blend, paired with spotless uniform left-side backgrounds and seamless same-tone reading veils (zero vertical stripes!).
-- **Full 4K Original Artwork Lightbox (`原图` Button on Every Card)**: Inspect any uncropped `3840×2160` (or Live) artwork directly inside the Switcher with Dark/Light toggling, `1:1` native-pixel zoom, side-pane file opening, and 1-click Apply.
+- **Aurora Light Live 52-Frame Rich-Light Sync**: Rebuilt `aurora_light_live.webp` (`1472×828`, 52 cosine-eased frames) from the `realesr-animevideov3` 4K masters using the exact `v1.8.0` Rich-Light LUT, `#EDF1F7` silky left fade, and static meteor-streak healing so Chat Live matches Home 4K Static seamlessly.
+- **Exact Per-Series Uniform Text Veils (`read-<seriesId>-{dark,light}.svg`)**: Replaced family-shared veils (and removed 16 orphaned legacy `veil-*.svg` files) with 30 exact per-series SVGs guaranteeing `ΔRGB = 0` against every series's `seeds.background` in both global and independent preset modes.
+- **Hardened Switcher Dual Sliders & 4K Lightbox (`原图`)**: Independent debounce timers for `壁纸 20%–100%` and `文字纱 0%–100%`, request-ID guarding for rapid Dark/Light/Live lightbox toggles, stable Live toggle toolbar, busy-state guard on in-lightbox Apply, and fixed keyboard bubbling on the card `原图` button.
 
 ---
 
@@ -24,7 +25,7 @@ cd antigravity-ai-girls-themes
 ./install.sh          # On Windows PowerShell: .\install.ps1
 ```
 
-Apply any theme once (e.g. **✨ AI 娘 · 快捷切换槽**), then click **AI 娘主题切换** in the Left Sidebar or Side Pane `+` menu anytime to switch characters or drag the `文字纱` text-veil slider!
+Apply any theme once (e.g. **✨ AI 娘 · 快捷切换槽**), then click **AI 娘主题切换** in the Left Sidebar or Side Pane `+` menu anytime to switch characters or drag the dual `壁纸` (`20%–100%`) & `文字纱` (`0%–100%`) sliders!
 
 ---
 

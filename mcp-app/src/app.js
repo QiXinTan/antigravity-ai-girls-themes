@@ -6,7 +6,7 @@ import {
 import { z } from "zod";
 import PREVIEWS from "./previews.json";
 
-const app = new App({ name: "AI 娘主题切换", version: "1.8.0" }, {});
+const app = new App({ name: "AI 娘主题切换", version: "1.8.1" }, {});
 
 const uiState = {
   payload: null,
@@ -19,8 +19,10 @@ const uiState = {
   liveVeil: null,
   fxInFlight: false,
   pendingFx: null,
-  fxTimer: null,
-  lightbox: null, // { seriesId, mode, preferLive, loading, zoomed, data, error }
+  wpTimer: null,
+  veilTimer: null,
+  lightbox: null, // { seriesId, mode, preferLive, hasLive, reqId, loading, zoomed, data, error }
+  lightboxReqId: 0,
 };
 
 function esc(s) {
@@ -110,10 +112,14 @@ async function syncFxSliders(patch, showDoneToast = false) {
 }
 
 async function openOriginalLightbox(seriesId, mode, preferLive = false) {
+  const reqId = ++uiState.lightboxReqId;
+  const seriesMeta = uiState.payload?.series?.find((s) => s.id === seriesId);
   uiState.lightbox = {
     seriesId,
     mode,
     preferLive,
+    hasLive: Boolean(seriesMeta?.hasLive),
+    reqId,
     loading: true,
     zoomed: false,
     data: null,
@@ -126,7 +132,7 @@ async function openOriginalLightbox(seriesId, mode, preferLive = false) {
       arguments: { seriesId, mode, preferLive },
     });
     const sc = res?.structuredContent;
-    if (!uiState.lightbox || uiState.lightbox.seriesId !== seriesId || uiState.lightbox.mode !== mode) {
+    if (!uiState.lightbox || uiState.lightbox.reqId !== reqId) {
       return;
     }
     if (!sc || sc.ok === false) {
@@ -134,15 +140,18 @@ async function openOriginalLightbox(seriesId, mode, preferLive = false) {
       uiState.lightbox.error = sc?.error || "加载 4K 原图失败";
     } else {
       uiState.lightbox.loading = false;
+      uiState.lightbox.hasLive = Boolean(sc.hasLive);
       uiState.lightbox.data = sc;
     }
   } catch (err) {
-    if (uiState.lightbox) {
+    if (uiState.lightbox && uiState.lightbox.reqId === reqId) {
       uiState.lightbox.loading = false;
       uiState.lightbox.error = err?.message || String(err);
     }
   }
-  render();
+  if (uiState.lightbox && uiState.lightbox.reqId === reqId) {
+    render();
+  }
 }
 
 async function openFileInAuxPane(fileUri) {
@@ -191,13 +200,13 @@ function renderLightboxHtml(lb) {
           <button class="lb-btn ${lb.mode === "light" ? "active" : ""}" data-lb-mode="light">浅色原图</button>
           <button class="lb-btn ${lb.mode === "dark" ? "active" : ""}" data-lb-mode="dark">深色原图</button>
           ${
-            d?.hasLive
+            lb.hasLive || d?.hasLive
               ? `<button class="lb-btn ${lb.preferLive ? "active" : ""}" data-lb-live="toggle">${lb.preferLive ? "切 4K 静图" : "看 Live 动图"}</button>`
               : ""
           }
           <button class="lb-btn ${lb.zoomed ? "active" : ""}" data-lb-zoom="toggle">${lb.zoomed ? "适应窗口" : "1:1 看细节"}</button>
           ${d?.fileUri ? `<button class="lb-btn" data-lb-file="${esc(d.fileUri)}">侧栏打开文件</button>` : ""}
-          <button class="lb-btn primary" data-lb-apply="${esc(lb.seriesId)}">应用此主题</button>
+          <button class="lb-btn primary" data-lb-apply="${esc(lb.seriesId)}" ${uiState.busy ? "disabled" : ""}>应用此主题</button>
           <button class="lb-btn" data-lb-close="1">关闭 (Esc)</button>
         </div>
       </div>
@@ -391,6 +400,7 @@ function render() {
     };
     card.addEventListener("click", activate);
     card.addEventListener("keydown", (e) => {
+      if (e.target && e.target.closest && e.target.closest("[data-view-orig]")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         activate();
@@ -414,17 +424,22 @@ function render() {
     wpSlider.addEventListener("input", () => {
       const v = Number(wpSlider.value);
       uiState.liveWp = v;
+      if (uiState.payload?.state) uiState.payload.state.wallpaperPercent = v;
       wpValEl.textContent = `${v}%`;
       wpSlider.style.setProperty("--pct", `${(((v - 20) / 80) * 100).toFixed(1)}%`);
       const imgEl = root.querySelector("#active-thumb-img");
       if (imgEl) imgEl.style.opacity = (v / 100).toFixed(2);
-      if (uiState.fxTimer) clearTimeout(uiState.fxTimer);
-      uiState.fxTimer = setTimeout(() => syncFxSliders({ wallpaperPercent: v }, false), 110);
+      if (uiState.wpTimer) clearTimeout(uiState.wpTimer);
+      uiState.wpTimer = setTimeout(() => {
+        uiState.wpTimer = null;
+        syncFxSliders({ wallpaperPercent: v }, false);
+      }, 110);
     });
     wpSlider.addEventListener("change", () => {
       const v = Number(wpSlider.value);
+      if (uiState.payload?.state) uiState.payload.state.wallpaperPercent = v;
       uiState.liveWp = null;
-      if (uiState.fxTimer) { clearTimeout(uiState.fxTimer); uiState.fxTimer = null; }
+      if (uiState.wpTimer) { clearTimeout(uiState.wpTimer); uiState.wpTimer = null; }
       syncFxSliders({ wallpaperPercent: v }, true);
     });
   }
@@ -436,17 +451,22 @@ function render() {
     veilSlider.addEventListener("input", () => {
       const v = Number(veilSlider.value);
       uiState.liveVeil = v;
+      if (uiState.payload?.state) uiState.payload.state.veilPercent = v;
       veilValEl.textContent = `${v}%`;
       veilSlider.style.setProperty("--pct", `${v}%`);
       const pvEl = root.querySelector("#active-thumb-veil");
       if (pvEl) pvEl.style.setProperty("--veil-alpha", (v / 100).toFixed(2));
-      if (uiState.fxTimer) clearTimeout(uiState.fxTimer);
-      uiState.fxTimer = setTimeout(() => syncFxSliders({ veilPercent: v }, false), 110);
+      if (uiState.veilTimer) clearTimeout(uiState.veilTimer);
+      uiState.veilTimer = setTimeout(() => {
+        uiState.veilTimer = null;
+        syncFxSliders({ veilPercent: v }, false);
+      }, 110);
     });
     veilSlider.addEventListener("change", () => {
       const v = Number(veilSlider.value);
+      if (uiState.payload?.state) uiState.payload.state.veilPercent = v;
       uiState.liveVeil = null;
-      if (uiState.fxTimer) { clearTimeout(uiState.fxTimer); uiState.fxTimer = null; }
+      if (uiState.veilTimer) { clearTimeout(uiState.veilTimer); uiState.veilTimer = null; }
       syncFxSliders({ veilPercent: v }, true);
     });
   }
@@ -523,6 +543,7 @@ function render() {
     const applyBtn = root.querySelector("[data-lb-apply]");
     if (applyBtn) {
       applyBtn.addEventListener("click", () => {
+        if (uiState.busy) return;
         const sid = applyBtn.getAttribute("data-lb-apply");
         uiState.lightbox = null;
         callTool("quick_apply_character", { seriesId: sid });

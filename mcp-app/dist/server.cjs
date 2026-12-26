@@ -18582,7 +18582,7 @@ var catalog_default = {
 };
 
 // src/server.mjs
-var PLUGIN_VERSION = "1.8.0";
+var PLUGIN_VERSION = "1.8.1";
 var APP_URI = "ui://ai-girls-themes/switcher.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var QUICK_SLOT_LABEL = "\u2728 AI \u5A18 \xB7 \u5FEB\u6377\u5207\u6362\u69FD";
@@ -18682,16 +18682,6 @@ function saveState(st) {
   import_node_fs.default.renameSync(tmp, STATE_PATH);
   return next;
 }
-var VEIL_BG_COLORS = {
-  gemini: { dark: "#15172B", light: "#F4F2F4" },
-  aurora: { dark: "#131D33", light: "#EDF1F7" },
-  deepseek: { dark: "#0E192E", light: "#EEF4FA" },
-  qwen: { dark: "#171938", light: "#F3F2F7" },
-  claude: { dark: "#201A17", light: "#F6F1E9" },
-  gpt: { dark: "#111F1C", light: "#EFF6F3" },
-  kimi: { dark: "#14192B", light: "#F2F4F8" },
-  grok: { dark: "#17161B", light: "#F5F3EC" }
-};
 function renderUniformVeilSvg(bgHex, veilPercent) {
   const t = Math.max(0.01, Math.min(1, veilPercent / 100));
   const s1 = (0.45 * t).toFixed(3);
@@ -18736,7 +18726,7 @@ function buildThemePayload(tid, label, mode, seriesEntry, state) {
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
   if (vp > 0) {
     wallpapers.chatColumn = {
-      src: `assets/overlays/read-${seriesEntry.family}-${mode}.svg`,
+      src: `assets/overlays/read-${seriesEntry.id}-${mode}.svg`,
       rendering: "auto",
       opacity: Number((0.99 + vp * 1e-4).toFixed(4))
     };
@@ -18756,10 +18746,10 @@ function applyStateToThemes(state) {
   const chosen = SERIES.find((s) => s.id === state.activeSeriesId) || SERIES[0];
   const vp = Math.max(0, Math.min(100, Math.round(Number(state.veilPercent) || 0)));
   if (vp > 0) {
-    for (const [fam, cols] of Object.entries(VEIL_BG_COLORS)) {
+    for (const s of SERIES) {
       for (const mode of ["dark", "light"]) {
-        const exactHex = state.syncAllActive && chosen.family === fam ? chosen[mode].seeds.background : cols[mode];
-        const svgPath = import_node_path.default.join(overlaysDir, `read-${fam}-${mode}.svg`);
+        const exactHex = state.syncAllActive ? chosen[mode].seeds.background : s[mode].seeds.background;
+        const svgPath = import_node_path.default.join(overlaysDir, `read-${s.id}-${mode}.svg`);
         writeTextAtomic(svgPath, renderUniformVeilSvg(exactHex, vp));
       }
     }
@@ -19021,7 +19011,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       const useLive = Boolean(target.hasLive && args.preferLive);
       const relSrc = useLive ? mdata.chat : mdata.staticAlt || mdata.home;
       const absPath = import_node_path.default.resolve(PLUGIN_ROOT, relSrc);
-      if (!absPath.startsWith(PLUGIN_ROOT) || !import_node_fs.default.existsSync(absPath)) {
+      const rootPrefix = PLUGIN_ROOT.endsWith(import_node_path.default.sep) ? PLUGIN_ROOT : PLUGIN_ROOT + import_node_path.default.sep;
+      if (!absPath.startsWith(rootPrefix) || !import_node_fs.default.existsSync(absPath)) {
         throw new Error(`\u627E\u4E0D\u5230\u539F\u56FE\u6587\u4EF6: ${relSrc}`);
       }
       const buf = import_node_fs.default.readFileSync(absPath);
